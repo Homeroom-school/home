@@ -4,7 +4,7 @@ import { StudentForm } from '../components/StudentForm'
 import { Avatar, Button, Card, EmptyState, LinkPill, Modal, ProgressBar, SubjectChip, Textarea } from '../components/ui'
 import { cn, daysUntil, dueLabel, greeting } from '../lib/format'
 import type { Assignment, Student } from '../lib/types'
-import { useData } from '../state/data'
+import { useData } from '../state/useData'
 import { PageHeader } from './ParentShell'
 
 export default function ParentOverview() {

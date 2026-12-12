@@ -6,7 +6,7 @@ import remarkGfm from 'remark-gfm'
 import { Button, LinkPill, Modal, Select, SubjectChip } from '../components/ui'
 import { draftAssignments, streamChat, type PlanItem, type Source } from '../lib/ai'
 import { addDays, cn, safeUrl, toISODate } from '../lib/format'
-import { useData } from '../state/data'
+import { useData } from '../state/useData'
 
 interface ChatMessage {
   id: string

@@ -1,16 +1,6 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { pinApi, type PinResult } from '../lib/pin'
-
-interface LockState {
-  /** null while we're still asking whether a PIN exists. */
-  hasPin: boolean | null
-  unlocked: boolean
-  unlock(pin: string): Promise<PinResult>
-  setPin(newPin: string, currentPin?: string): Promise<PinResult>
-  lock(): void
-}
-
-const LockContext = createContext<LockState | null>(null)
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { pinApi } from '../lib/pin'
+import { LockContext } from './useLock'
 
 /**
  * Whether the parent portal is open on this device right now. Held in memory
@@ -54,10 +44,4 @@ export function LockProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo(() => ({ hasPin, unlocked, unlock, setPin, lock }), [hasPin, unlocked, unlock, setPin, lock])
   return <LockContext.Provider value={value}>{children}</LockContext.Provider>
-}
-
-export function useLock(): LockState {
-  const value = useContext(LockContext)
-  if (!value) throw new Error('useLock must be used inside LockProvider')
-  return value
 }

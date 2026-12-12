@@ -3,7 +3,7 @@ import { Navigate } from 'react-router-dom'
 import { Brand } from '../components/Brand'
 import { Button, Card, Field, Input } from '../components/ui'
 import { supabase } from '../lib/supabase'
-import { useAuth } from '../state/auth'
+import { useAuth } from '../state/useAuth'
 
 export default function Login() {
   const { signedIn, loading } = useAuth()
