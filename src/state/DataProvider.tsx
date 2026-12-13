@@ -13,18 +13,18 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
-  const refresh = useCallback(async () => {
-    try {
-      const [nextStudents, nextAssignments] = await Promise.all([api.listStudents(), api.listAssignments()])
-      setStudents(nextStudents)
-      setAssignments(nextAssignments)
-      setError(null)
-    } catch (cause) {
-      console.error(cause)
-      setError("We couldn't load your data. Check your connection and refresh.")
-    } finally {
-      setLoading(false)
-    }
+  const refresh = useCallback(() => {
+    return Promise.all([api.listStudents(), api.listAssignments()])
+      .then(([nextStudents, nextAssignments]) => {
+        setStudents(nextStudents)
+        setAssignments(nextAssignments)
+        setError(null)
+      })
+      .catch((cause) => {
+        console.error(cause)
+        setError("We couldn't load your data. Check your connection and refresh.")
+      })
+      .finally(() => setLoading(false))
   }, [api])
 
   useEffect(() => {

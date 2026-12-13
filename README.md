@@ -19,7 +19,7 @@ git clone https://github.com/Homeroom-school/home.git
 cd home
 ```
 
-If you already have the project, open its folder in Terminal and run `git pull --ff-only` on the branch containing the setup changes. Run all remaining commands from that folder.
+If you already have the project, open its folder in Terminal and run `git pull --ff-only` on `main`. Run all remaining commands from that folder.
 
 ```bash
 open -a OrbStack
@@ -83,6 +83,19 @@ If you see sample students instead of the sign-in screen, check the two settings
 - Start OrbStack, run `npx supabase@3.6.0 start --network-id homeroom-local`, then `npm run dev`. Use `npx supabase@3.6.0 status` to check ports and keys.
 - For browser-only demo data and canned AI responses, run `npm run dev -- --mode demo`. This skips `.env.development.local`. Keep the two variables out of shared files like `.env.local` and your shell so demo mode stays disconnected.
 - Stop Vite with Ctrl+C and run `npx supabase@3.6.0 stop` to keep local data. Avoid `supabase db reset` unless you intend to erase local accounts and rows and rebuild from migrations.
+
+### Before opening a pull request
+
+Run both checks from the project root. Neither requires OrbStack or a running Supabase instance.
+
+```bash
+npm run lint
+npm run build
+```
+
+Check the Oxlint output for warnings even if the command succeeds. The build runs TypeScript checks and writes the production bundle to `dist/`.
+
+To inspect that bundle locally, run `npm run preview`. Vite skips `.env.development.local` during production builds, so expect demo mode if that file is your only source of Supabase settings. To test against your local database, use `npm run dev`.
 
 ## App screens
 
