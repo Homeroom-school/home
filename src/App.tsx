@@ -6,9 +6,10 @@ import ParentAssignments from './pages/ParentAssignments'
 import ParentOverview from './pages/ParentOverview'
 import ParentShell from './pages/ParentShell'
 import StudentHome from './pages/StudentHome'
-import { AuthProvider, useAuth } from './state/auth'
-import { DataProvider } from './state/data'
-import { LockProvider } from './state/lock'
+import { AuthProvider } from './state/AuthProvider'
+import { useAuth } from './state/useAuth'
+import { DataProvider } from './state/DataProvider'
+import { LockProvider } from './state/LockProvider'
 
 /** Everything behind this needs a signed-in family (or demo mode). */
 function FamilyArea() {

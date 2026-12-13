@@ -1,21 +1,9 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { createDemoApi } from '../lib/api.demo'
 import { createSupabaseApi } from '../lib/api.supabase'
 import { supabase } from '../lib/supabase'
-import type { Api, Assignment, AssignmentPatch, NewAssignment, NewStudent, Student } from '../lib/types'
-
-interface DataState {
-  students: Student[]
-  assignments: Assignment[]
-  loading: boolean
-  error: string | null
-  createStudent(input: NewStudent): Promise<void>
-  createAssignments(inputs: NewAssignment[]): Promise<void>
-  updateAssignment(id: string, patch: AssignmentPatch): Promise<void>
-  deleteAssignment(id: string): Promise<void>
-}
-
-const DataContext = createContext<DataState | null>(null)
+import type { Api, Assignment, Student } from '../lib/types'
+import { DataContext, type DataState } from './useData'
 
 /** Loads the family's students and assignments once and reloads after every change. */
 export function DataProvider({ children }: { children: ReactNode }) {
@@ -61,10 +49,4 @@ export function DataProvider({ children }: { children: ReactNode }) {
   }, [api, students, assignments, loading, error, refresh])
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>
-}
-
-export function useData(): DataState {
-  const value = useContext(DataContext)
-  if (!value) throw new Error('useData must be used inside DataProvider')
-  return value
 }

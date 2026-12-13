@@ -5,7 +5,7 @@ import { Avatar, Button, Card, EmptyState, LinkPill, Modal, Select, StatusBadge,
 import { cn, dueLabel } from '../lib/format'
 import { STATUS_META } from '../lib/subjects'
 import type { AssignmentStatus } from '../lib/types'
-import { useData } from '../state/data'
+import { useData } from '../state/useData'
 import { PageHeader } from './ParentShell'
 
 type StatusFilter = 'all' | AssignmentStatus

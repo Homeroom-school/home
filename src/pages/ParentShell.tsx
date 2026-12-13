@@ -5,8 +5,8 @@ import { Brand } from '../components/Brand'
 import { PinInput } from '../components/PinInput'
 import { Button, Modal } from '../components/ui'
 import { cn } from '../lib/format'
-import { useAuth } from '../state/auth'
-import { useLock } from '../state/lock'
+import { useAuth } from '../state/useAuth'
+import { useLock } from '../state/useLock'
 
 const NAV = [
   { to: '/parent', end: true, label: 'Overview', icon: LayoutDashboard },
