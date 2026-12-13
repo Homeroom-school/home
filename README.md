@@ -4,14 +4,87 @@ A homeschool tracker: students see what to do and where to do it, parents check 
 
 "Homeroom" is a working title. Rename it in `index.html` and `src/components/Brand.tsx`.
 
-## Run it
+## Set up Homeroom on a Mac
+
+Follow these steps to run the same local stack we tested on December 12, 2026. You’ll have a fresh database on your Mac. Each developer creates their own test accounts and uses their own local keys.
+
+OrbStack provides Docker on macOS. The Supabase CLI uses it to run PostgreSQL, authentication, the API and supporting services. Vite serves the React app on your Mac. You can skip Docker Desktop and you don’t need a hosted Supabase account.
+
+### 1. Get the code and start OrbStack
+
+Install [OrbStack](https://orbstack.dev/), [Node.js 22.12 or newer](https://nodejs.org/) and Git. Make sure your GitHub account has access to the repository. For a fresh checkout, run the following in Terminal.
 
 ```bash
-npm install
-npm run dev
+git clone https://github.com/Homeroom-school/home.git
+cd home
 ```
 
-With no environment variables set, the app runs in **demo mode**: sample students and assignments stored in your browser, and a canned assistant answer. This is for exploring the UI. Nothing is saved to a server.
+If you already have the project, open its folder in Terminal and run `git pull --ff-only` on the branch containing the setup changes. Run all remaining commands from that folder.
+
+```bash
+open -a OrbStack
+npm ci
+npx --yes supabase@3.6.0 --version
+```
+
+Wait for OrbStack to finish starting, then check which engine Docker is using.
+
+```bash
+docker info --format '{{.OperatingSystem}}'
+```
+
+Docker should report `OrbStack`. If another engine is active, run `docker context use orbstack` and check again. The repository already contains `supabase/config.jsonc`, so skip `supabase init`.
+
+### 2. Start and check the backend
+
+Create a Docker network once so published ports bind to this Mac even when OrbStack allows LAN access. Use the network flag on every start.
+
+```bash
+docker network create --opt com.docker.network.bridge.host_binding_ipv4=127.0.0.1 homeroom-local
+npx supabase@3.6.0 start --network-id homeroom-local
+docker ps --filter name=_homeroom --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'
+npx supabase@3.6.0 migration list
+```
+
+The first start downloads the images and can take several minutes. Check for ports published on `127.0.0.1`, running containers and matching local and remote migration versions. Version `20261113000000` creates the family tables and row-level security policies. Version `20261113000100` adds the parent PIN table and functions. After pulling new migrations, run `npx supabase@3.6.0 migration up` and check the list again. Both commands default to the local database in CLI 3.6.0.
+
+### 3. Point Vite at the local API
+
+Create the local settings file without overwriting existing settings, then display your local keys.
+
+```bash
+cp -n .env.example .env.development.local
+npx supabase@3.6.0 status
+```
+
+Open `.env.development.local` in your editor and set these two values. Replace the placeholder with the publishable key printed above.
+
+```dotenv
+VITE_SUPABASE_URL=http://127.0.0.1:54321
+VITE_SUPABASE_ANON_KEY=<paste the local publishable key here>
+```
+
+The existing variable name says `ANON_KEY`, but the browser client accepts the publishable key. Keep the file untracked. Anything prefixed with `VITE_` is visible in the browser. Never put a secret key, service role key, database password or Anthropic key there. Keep the full CLI output private.
+
+### 4. Test a family account
+
+Run `npm run dev` and open the URL Vite prints (normally http://localhost:5173). Restart Vite after changing environment files.
+
+1. Select **Create an account** with a test email and a unique password of at least eight characters. Local email confirmation is disabled.
+2. Set a four-digit parent PIN, add a student and reload. Sign out and back in to check that the student persists.
+3. In [local Studio](http://127.0.0.1:54323), check Authentication for the account and Table Editor for the student in `public.students`. A second family should see an empty list in Homeroom. Studio has administrative access and can see both families.
+
+The [local inbox](http://127.0.0.1:54324) captures test email. The AI assistant requires a separate server-side Anthropic key and sends prompts to an external service. Leave it unconfigured for local-only work.
+
+If you see sample students instead of the sign-in screen, check the two settings above and restart Vite. A student you created appearing in Studio confirms the app is using your local database.
+
+### Daily use and demo mode
+
+- Start OrbStack, run `npx supabase@3.6.0 start --network-id homeroom-local`, then `npm run dev`. Use `npx supabase@3.6.0 status` to check ports and keys.
+- For browser-only demo data and canned AI responses, run `npm run dev -- --mode demo`. This skips `.env.development.local`. Keep the two variables out of shared files like `.env.local` and your shell so demo mode stays disconnected.
+- Stop Vite with Ctrl+C and run `npx supabase@3.6.0 stop` to keep local data. Avoid `supabase db reset` unless you intend to erase local accounts and rows and rebuild from migrations.
+
+## App screens
 
 | Path | What it is |
 | --- | --- |
@@ -20,23 +93,6 @@ With no environment variables set, the app runs in **demo mode**: sample student
 | `/parent/assignments` | All assignments, filters, new assignment form with links |
 | `/parent/assistant` | AI planning assistant; turns a plan into assignments |
 | `/login` | Sign in / sign up (only used once Supabase is connected) |
-
-## Connect Supabase
-
-1. Create a project at supabase.com.
-2. Copy `.env.example` to `.env.local` and fill in the project URL and anon key (Project Settings -> API).
-3. Apply the schema and deploy the AI function:
-
-```bash
-npx supabase init          # creates supabase/config.toml; keeps the existing folders
-npx supabase login
-npx supabase link --project-ref <your-project-ref>
-npx supabase db push
-npx supabase secrets set ANTHROPIC_API_KEY=<your key from console.anthropic.com>
-npx supabase functions deploy ai-assistant
-```
-
-Restart `npm run dev`. The app now asks you to sign in and reads and writes real data.
 
 ## How it fits together
 
