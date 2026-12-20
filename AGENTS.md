@@ -10,3 +10,10 @@ Types: feat, fix, refactor, chore, docs, test, perf.
 - Keep descriptions concise.
 - Respect explicitly requested branch names.
 - Never rename main or an existing user-named branch.
+
+## Verifying data changes
+
+Before calling a change to `src/lib/api.supabase.ts`, `supabase/`, row-level
+security, the parent PIN, or `scripts/seed.ts` done, follow
+`.claude/skills/verify-against-local-supabase/SKILL.md`. Passing tests and
+`npm run preview` only exercise demo mode.
