@@ -63,12 +63,14 @@ The PR description contains, pasted verbatim:
   without asking: they erase local accounts and rows.
 - Studio and `psql -U postgres` bypass RLS. Use them to inspect, never as proof
   that a family can or cannot see something; that proof comes from signing in.
-- To prove a test can fail, change the local database function (for example
-  with `create or replace function`), run the test, then restore the function
+- To prove a test can fail, break the behavior, not the test: change the
+  local database function (for example with `create or replace function`),
+  run the test, then restore the function
   from its migration file and confirm the test passes again. Never edit the
   migration file to do this.
 - Don't paste output from `supabase status` without `-o env | cut -d= -f1`;
   it prints keys.
 - The Supabase CLI prints JSON when it detects an AI agent and tables in a
   normal terminal. Don't parse CLI output in scripts; query the database. Test
-  any script you add here from a plain terminal too, not only from the agent.
+  any script you add here from a plain terminal too. If you can't open one,
+  say so in the PR and ask the reviewer to run it once in Terminal.
