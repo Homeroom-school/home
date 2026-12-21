@@ -1,0 +1,49 @@
+---
+mode: strict
+preview: true
+conclusion: neutral
+waitsFor:
+  - verify
+onlyApprove:
+  - "README.md"
+  - "docs/**"
+  - "src/index.css"
+  - "src/components/Brand.tsx"
+  - "src/components/ui.tsx"
+  - "src/lib/format.ts"
+  - "src/lib/subjects.ts"
+  - "src/**/*.test.ts"
+  - "src/**/*.test.tsx"
+alwaysApprove:
+  - "README.md"
+  - "docs/**"
+neverApprove:
+  - "supabase/**"
+  - "src/lib/api.supabase.ts"
+  - "src/lib/supabase.ts"
+  - "src/lib/pin.ts"
+  - "src/state/AuthProvider.tsx"
+  - "src/state/LockProvider.tsx"
+  - "src/components/ParentGate.tsx"
+  - "scripts/seed.ts"
+  - ".github/**"
+  - ".macroscope/**"
+  - ".claude/**"
+  - "AGENTS.md"
+  - "CODEOWNERS"
+---
+
+## Required checks
+- Require the GitHub Actions `verify` check (`npm run lint`, `npm test`, `npm run build`) to have completed and passed. Do not approve if `verify` failed, was skipped, or did not finish.
+
+## Always require human review
+- Any change to `safeUrl` in `src/lib/format.ts` or `LinkPill` in `src/components/ui.tsx` that weakens URL validation/sanitization or removes `rel="noopener noreferrer"`.
+- Any change to `src/components/ui.tsx` that breaks modal keyboard/focus behavior (`Modal`), form semantics, or accessibility attributes, or introduces data fetching, auth, or state mutations.
+- Any change to `src/lib/subjects.ts` that alters assignment lifecycle states (`STATUS_META`) in a way that affects `todo`, `in_progress`, `submitted`, `verified`, or `needs_changes` behavior.
+- Any test change (`src/**/*.test.ts`, `src/**/*.test.tsx`) that deletes, skips, or weakens existing assertions without an equivalent or stronger replacement.
+- Any change (if `onlyApprove` is ever widened) that touches `src/state/DataProvider.tsx`, `src/lib/types.ts`, `src/lib/ai.ts`, routing between student (`/`) and parent (`/parent/*`) views, secrets or `VITE_*` variables, dependencies, or build/lint/test configuration. Note that `npm test` and `npm run preview` run in demo mode (`src/lib/api.demo.ts`), not against Supabase, so passing CI does not verify real backend behavior.
+
+## Eligible for auto-approval
+- Small, focused styling and design-token tweaks in `src/index.css` and isolated presentational updates in `src/components/Brand.tsx` and `src/components/ui.tsx`.
+- Pure formatting, date, and helper updates in `src/lib/format.ts` and display-only updates in `src/lib/subjects.ts` with passing unit tests.
+- Additive unit tests (`src/**/*.test.ts`, `src/**/*.test.tsx`) that preserve or strengthen existing coverage.
