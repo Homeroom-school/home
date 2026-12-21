@@ -78,6 +78,14 @@ The [local inbox](http://127.0.0.1:54324) captures test email. The AI assistant 
 
 If you see sample students instead of the sign-in screen, check the two settings above and restart Vite. A student you created appearing in Studio confirms the app is using your local database.
 
+### Optional sample families for local development
+
+With local Supabase running and migrations applied, run `npm run db:seed` from the project folder. Run `npm ci` first if you just pulled the updated dependencies. The script reads the local admin key from the Supabase CLI and only connects to `http://127.0.0.1:54321`.
+
+Sign in as `river@example.test` or `forest@example.test` with the shared test password `Homeroom-local-42!`. Use these credentials only on your Mac. Each family should see its own two students, six assignments and two resource links. Use separate browser profiles to compare both families at once.
+
+Faker generates repeatable names and IDs. Due dates are relative to the day each assignment is created. Rerunning fills in missing sample records, including deleted ones, and preserves existing edits, dates and passwords. The script stops if either email belongs to an unrelated account. Seeding is manual and never runs during normal startup.
+
 ### Daily use and demo mode
 
 - Start OrbStack, run `npx supabase@3.6.0 start --network-id homeroom-local`, then `npm run dev`. Use `npx supabase@3.6.0 status` to check ports and keys.
