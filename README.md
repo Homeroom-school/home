@@ -97,6 +97,8 @@ npm run build
 
 Check the Oxlint output for warnings even if the command succeeds. The build runs TypeScript checks and writes the production bundle to `dist/`.
 
+`npm test` runs in demo mode. Tests named `*.supabase.test.ts` need local Supabase running and are skipped by `npm test` and CI. Run them with `npm run test:supabase`. They currently cover the parent PIN lockout. They create two throwaway accounts and delete them afterwards, leaving seeded families and your own accounts alone.
+
 To inspect that bundle locally, run `npm run preview`. Vite skips `.env.development.local` during production builds, so expect demo mode if that file is your only source of Supabase settings. To test against your local database, use `npm run dev`.
 
 ## Stop and restart Homeroom on a Mac
@@ -177,4 +179,5 @@ Run `npm run dev -- --mode demo` for browser-only sample data and canned AI resp
 
 - Editing an assignment or a student after creating it (assignments can be deleted).
 - Reopening past assistant conversations (they are stored, but the screen only shows the current one).
-- Password reset, and tests.
+- Password reset.
+- Tests for the remaining Supabase features (the parent PIN lockout has some).
