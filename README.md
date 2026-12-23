@@ -181,3 +181,12 @@ Run `npm run dev -- --mode demo` for browser-only sample data and canned AI resp
 - Reopening past assistant conversations (they are stored, but the screen only shows the current one).
 - Password reset.
 - Tests for the remaining Supabase features (the parent PIN lockout has some).
+
+## Development methodology
+
+Development is spec-driven. Product, technology, structure, curriculum-accuracy,
+privacy, and workflow guidance live in `.kiro/steering/`; every feature or
+bugfix gets a spec under `.kiro/specs/<feature>/` (`requirements.md`,
+`design.md`, `tasks.md`) before implementation begins. Branch naming follows
+AGENTS.md, and nothing is committed, pushed, or merged without explicit
+approval.
