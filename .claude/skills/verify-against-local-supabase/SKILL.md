@@ -43,7 +43,7 @@ The PR description contains, pasted verbatim:
    in the database. To look around, sign in as `river@example.test` (password
    `Homeroom-local-42!`). For anything that changes or locks account state
    (PIN, lockouts, deletes), create throwaway users as
-   `supabase/tests/parent-pin.test.ts` does, and delete them afterward. Run
+   `src/lib/pin.supabase.test.ts` does, and delete them afterward. Run
    `npm run test:supabase`. Inspect with `docker exec supabase_db_homeroom psql -U postgres -c "<query>"`.
 5. If the change touches who can see or edit rows, repeat step 4 as
    `forest@example.test` and confirm it cannot see or change river's rows.
