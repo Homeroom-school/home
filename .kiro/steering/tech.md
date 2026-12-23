@@ -7,7 +7,7 @@ inclusion: always
 ## Committed stack
 
 - **Frontend:** React 19 + TypeScript + Vite. No second frontend framework is introduced.
-- **Tests:** Vitest, colocated as `*.test.ts` beside the code they test.
+- **Tests:** Vitest, colocated as `*.test.ts` beside the code they test. `npm test` runs the demo-mode suite; `*.supabase.test.ts` files run via `npm run test:supabase` against local Supabase and are skipped by CI.
 - **Lint:** Oxlint (`npm run lint`); treat warnings as failures. TypeScript checks run in `npm run build`.
 - **Backend:** Supabase (PostgreSQL, Auth, Edge Functions) and the Claude API.
 

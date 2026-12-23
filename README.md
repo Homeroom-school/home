@@ -78,11 +78,13 @@ The [local inbox](http://127.0.0.1:54324) captures test email. The AI assistant 
 
 If you see sample students instead of the sign-in screen, check the two settings above and restart Vite. A student you created appearing in Studio confirms the app is using your local database.
 
-### Daily use and demo mode
+### Optional sample families for local development
 
-- Start OrbStack, run `npx supabase@3.6.0 start --network-id homeroom-local`, then `npm run dev`. Use `npx supabase@3.6.0 status` to check ports and keys.
-- For browser-only demo data and canned AI responses, run `npm run dev -- --mode demo`. This skips `.env.development.local`. Keep the two variables out of shared files like `.env.local` and your shell so demo mode stays disconnected.
-- Stop Vite with Ctrl+C and run `npx supabase@3.6.0 stop` to keep local data. Avoid `supabase db reset` unless you intend to erase local accounts and rows and rebuild from migrations.
+With local Supabase running and migrations applied, run `npm run db:seed` from the project folder. Run `npm ci` first if you just pulled the updated dependencies. The script reads the local admin key from the Supabase CLI and only connects to `http://127.0.0.1:54321`.
+
+Sign in as `river@example.test` or `forest@example.test` with the shared test password `Homeroom-local-42!`. Use these credentials only on your Mac. Each family should see its own two students, six assignments and two resource links. Use separate browser profiles to compare both families at once.
+
+Faker generates repeatable names and IDs. Due dates are relative to the day each assignment is created. Rerunning fills in missing sample records, including deleted ones, and preserves existing edits, dates and passwords. The script stops if either email belongs to an unrelated account. Seeding is manual and never runs during normal startup.
 
 ### Before opening a pull request
 
@@ -95,7 +97,63 @@ npm run build
 
 Check the Oxlint output for warnings even if the command succeeds. The build runs TypeScript checks and writes the production bundle to `dist/`.
 
+`npm test` runs in demo mode. Tests named `*.supabase.test.ts` need local Supabase running and are skipped by `npm test` and CI. Run them with `npm run test:supabase`. They currently cover the parent PIN lockout. They create two throwaway accounts and delete them afterwards, leaving seeded families and your own accounts alone.
+
 To inspect that bundle locally, run `npm run preview`. Vite skips `.env.development.local` during production builds, so expect demo mode if that file is your only source of Supabase settings. To test against your local database, use `npm run dev`.
+
+## Stop and restart Homeroom on a Mac
+
+On a new Mac, complete [first-time setup](#set-up-homeroom-on-a-mac) first. For daily use, open Terminal in the Homeroom folder containing `package.json` and `supabase/`. Your test accounts and students stay on your Mac. Each developer has a separate database.
+
+### Shut down
+
+Stop after any step. To close just the website, do step 1. To free up Homeroom’s database resources too, continue through step 2.
+
+1. **Stop the website (Vite).** In the Terminal tab running `npm run dev`, press **Control+C** once. Wait for the shell prompt. If Vite is already stopped, skip this step. Closing the browser alone leaves Vite running.
+2. **Stop local Supabase.** Leave OrbStack running while you run the following commands. Wait for the stop command to finish. The list should contain no Homeroom containers.
+
+   ```sh
+   npx supabase@3.6.0 stop
+   docker ps --filter name=_homeroom
+   ```
+
+   The normal stop preserves local data. Avoid `stop --no-backup`, `supabase db reset` and deleting Docker volumes. These can erase local accounts and student records.
+3. **Optional — stop OrbStack.** Run `docker ps` and `orbctl list` to check for other containers and Linux machines. Leave OrbStack running if anything else needs it. Otherwise run the following and confirm OrbStack is stopped.
+
+   ```sh
+   orbctl stop
+   orbctl status
+   ```
+
+### Start again
+
+If you stopped only Vite, jump to step 3.
+
+1. **Start OrbStack** if needed. Wait until Docker responds and reports OrbStack.
+
+   ```sh
+   orbctl start
+   docker info --format '{{.OperatingSystem}}'
+   ```
+
+2. **Start local Supabase** on the network created during setup. Wait for startup to finish and confirm [Studio](http://127.0.0.1:54323) opens.
+
+   ```sh
+   npx supabase@3.6.0 start --network-id homeroom-local
+   ```
+
+   If Docker cannot find the network, run the network creation command in step 2 of first-time setup and retry. Keep terminal output private because it can include keys.
+3. **Start the website** and leave this Terminal tab open.
+
+   ```sh
+   npm run dev
+   ```
+
+4. **Verify you're on local Supabase.** Run `.claude/skills/verify-against-local-supabase/scripts/check-backend.sh`. Every line should start with `ok:`. If it reports demo mode, follow its message and restart Vite. Then open the URL Vite prints (usually http://localhost:5173) and check for a student you created earlier.
+
+### Demo mode without OrbStack or Supabase
+
+Run `npm run dev -- --mode demo` for browser-only sample data and canned AI responses. This skips `.env.development.local`. Keep the two Supabase variables out of shared files like `.env.local` and your shell so demo mode stays disconnected. Press **Control+C** to stop.
 
 ## App screens
 
@@ -121,7 +179,8 @@ To inspect that bundle locally, run `npm run preview`. Vite skips `.env.developm
 
 - Editing an assignment or a student after creating it (assignments can be deleted).
 - Reopening past assistant conversations (they are stored, but the screen only shows the current one).
-- Password reset, and tests.
+- Password reset.
+- Tests for the remaining Supabase features (the parent PIN lockout has some).
 
 ## Development methodology
 

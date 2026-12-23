@@ -18,6 +18,9 @@ inclusion: always
 | `supabase/functions/<name>/index.ts` | One Deno Edge Function per directory; shared code goes in `supabase/functions/_shared/`. |
 | `supabase/config.jsonc` | Local Supabase CLI configuration. |
 | `.github/workflows/` | CI (lint, test, build on PRs and pushes to main). |
+| `scripts/seed.ts` | Manual local seeding of sample families; never runs during startup. |
+| `.claude/skills/` | Contributor-facing procedures (e.g., `verify-against-local-supabase`). |
+| `.macroscope/` | Approvability rules for review tooling. |
 | `.kiro/steering/` | These steering documents. |
 | `.kiro/specs/<feature>/` | Per-feature specs: `requirements.md`, `design.md`, `tasks.md`. |
 
