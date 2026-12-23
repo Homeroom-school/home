@@ -122,3 +122,12 @@ To inspect that bundle locally, run `npm run preview`. Vite skips `.env.developm
 - Editing an assignment or a student after creating it (assignments can be deleted).
 - Reopening past assistant conversations (they are stored, but the screen only shows the current one).
 - Password reset, and tests.
+
+## Development methodology
+
+Development is spec-driven. Product, technology, structure, curriculum-accuracy,
+privacy, and workflow guidance live in `.kiro/steering/`; every feature or
+bugfix gets a spec under `.kiro/specs/<feature>/` (`requirements.md`,
+`design.md`, `tasks.md`) before implementation begins. Branch naming follows
+AGENTS.md, and nothing is committed, pushed, or merged without explicit
+approval.

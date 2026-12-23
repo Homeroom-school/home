@@ -10,3 +10,9 @@ Types: feat, fix, refactor, chore, docs, test, perf.
 - Keep descriptions concise.
 - Respect explicitly requested branch names.
 - Never rename main or an existing user-named branch.
+
+## Project steering
+
+Project conventions, product vision, curriculum-accuracy rules, privacy rules,
+and workflow standards live in `.kiro/steering/`. Read them before starting
+work. Steering changes go through the same spec/review path as code.
