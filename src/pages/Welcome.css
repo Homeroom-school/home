@@ -1,0 +1,312 @@
+/* Everything is nested under .welcome so nothing here reaches the app’s own screens. */
+.welcome {
+  --sea: #103452;
+  --foam: #fffdf2;
+  --title: 'Fraunces Variable', Georgia, serif;
+  --reading: 'DM Sans Variable', Arial, sans-serif;
+  color-scheme: light;
+  font: 500 1rem/1.5 var(--reading);
+  /* The app's Inter settings would swap letter shapes in these fonts. */
+  font-feature-settings: normal;
+  color: var(--sea);
+  button,
+  dialog {
+    font: inherit;
+    color: inherit;
+  }
+  button,
+  summary {
+    cursor: pointer;
+  }
+  button {
+    padding: 0;
+    background: none;
+    border: 0;
+    min-height: 44px;
+  }
+  :focus-visible {
+    outline: 3px solid #922408;
+    outline-offset: 5px;
+  }
+  svg {
+    display: block;
+    flex-shrink: 0;
+  }
+  .spread {
+    position: relative;
+    isolation: isolate;
+    min-height: max(100svh, 42rem, 56.25vw);
+    overflow: hidden;
+    background: #91ccee;
+  }
+  .garden {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: url(../assets/welcome/garden-wide.webp) center bottom / 100% 100% no-repeat;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: clamp(1.35rem, 3.8svh, 3rem) 5.2vw 0;
+    gap: 1rem;
+  }
+  .wordmark {
+    display: flex;
+    align-items: center;
+    gap: 0.23em;
+    font: 670 clamp(2.15rem, 2.9vw, 4rem) / 1 var(--title);
+    font-variation-settings:
+      'opsz' 72,
+      'SOFT' 55;
+    letter-spacing: -0.062em;
+  }
+  .wordmark svg {
+    width: 1.16em;
+  }
+  nav {
+    display: flex;
+    gap: clamp(1.5rem, 3vw, 4rem);
+    align-items: center;
+  }
+  nav button {
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    font-size: clamp(1rem, 1.2vw, 1.3rem);
+    /* Widens the touch area to 44px without moving the words. */
+    padding-inline: 0.6rem;
+    margin-inline: -0.6rem;
+  }
+  nav button:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.32em;
+  }
+  .intro {
+    margin: clamp(3rem, 9.3svh, 7.5vw) 0 0 5.2vw;
+    text-align: left;
+    width: 42vw;
+  }
+  h1,
+  h2 {
+    font-family: var(--title);
+    font-weight: 510;
+    font-variation-settings:
+      'opsz' 76,
+      'SOFT' 42,
+      'WONK' 1;
+    letter-spacing: -0.023em;
+    text-wrap: balance;
+  }
+  h1 {
+    font-size: 6.15vw;
+    line-height: 1.015;
+  }
+  h2 {
+    letter-spacing: -0.017em;
+    font-variation-settings:
+      'opsz' 48,
+      'SOFT' 40;
+  }
+  h1 span {
+    display: block;
+  }
+  h1 em {
+    margin-inline-start: 0.055em;
+    font:
+      600 1.08em/0.8 'Dancing Script',
+      cursive;
+    letter-spacing: normal;
+  }
+  .intro p {
+    max-width: 30.5vw;
+    margin: 1.6vw 0 0;
+    font-size: max(1.04rem, 1.48vw);
+    line-height: 1.46;
+    letter-spacing: -0.022em;
+    text-wrap: balance;
+  }
+  .action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.62em;
+    padding: 0.93em 1.55em;
+    color: var(--foam);
+    background: var(--sea);
+    border-radius: 3em;
+    font-weight: 630;
+    letter-spacing: -0.012em;
+    cursor: default;
+    opacity: 1;
+    -webkit-text-fill-color: currentColor;
+  }
+  .intro .action {
+    margin-top: 2vw;
+    font-size: max(1rem, 1.24vw);
+    box-shadow: 0 4px 0 #10345222;
+  }
+  .action svg {
+    width: 1.35em;
+  }
+  dialog {
+    margin: auto;
+    padding: 0;
+    background: var(--foam);
+    border: 0;
+    border-radius: 1.5rem;
+    max-width: min(33rem, calc(100% - 2rem));
+    width: 100%;
+    overflow: hidden;
+    box-shadow: 0 18px 80px #09203d44;
+  }
+  dialog::backdrop {
+    background: #071e39a3;
+    backdrop-filter: blur(6px);
+  }
+  /* The text scrolls and the close button stays put. */
+  .sheet {
+    max-height: 90dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: clamp(1.35rem, 5vw, 2.55rem);
+  }
+  .close {
+    position: absolute;
+    right: 0.8rem;
+    top: 0.8rem;
+    width: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--foam);
+  }
+  .close:hover {
+    background: #ebeadb;
+  }
+  h2 {
+    font-size: clamp(2rem, 5vw, 2.65rem);
+    line-height: 1.08;
+    padding-right: 1.7rem;
+    margin-bottom: 1.4rem;
+  }
+  .sheet p {
+    font-size: 1.065rem;
+    line-height: 1.55;
+    letter-spacing: -0.012em;
+  }
+  /* The title takes focus when a dialog opens, but it isn't a control. */
+  h2:focus-visible {
+    outline: none;
+  }
+  .sheet h3 {
+    font-weight: 700;
+    font-size: 1.1rem;
+    margin: 1.1rem 0 0.15rem;
+  }
+  details {
+    border-top: 1px solid #10345235;
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.7rem;
+    padding: 0.9rem 0;
+    list-style: none;
+    font-weight: 700;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary::after {
+    content: '+';
+    font-size: 1.5rem;
+    line-height: 1;
+  }
+  details[open] summary::after {
+    content: '−';
+  }
+  details p {
+    padding-bottom: 1rem;
+  }
+  @media (min-width: 921px) and (max-aspect-ratio: 5/4) {
+    .garden {
+      top: auto;
+      height: 74vw;
+      mask-image: linear-gradient(transparent, #000 10%);
+    }
+    .intro {
+      margin-top: 9svh;
+    }
+    h1 {
+      font-size: 6.35vw;
+    }
+  }
+  @media (max-width: 920px), (max-aspect-ratio: 10/11) {
+    .spread {
+      min-height: 100svh;
+      padding-bottom: 96vw;
+    }
+    .garden {
+      top: auto;
+      height: 196vw;
+      background-image: url(../assets/welcome/garden-tall.webp);
+      mask-image: linear-gradient(transparent, #000 15%);
+    }
+    .intro {
+      width: 100%;
+      margin: clamp(2.2rem, 7svh, 6rem) auto 0;
+      text-align: center;
+      padding: 0 1rem;
+    }
+    h1 {
+      font-size: min(12.7vw, 5.5rem);
+      line-height: 1.065;
+    }
+    .intro p {
+      max-width: min(25em, 86vw);
+      font-size: clamp(1.04rem, 3vw, 1.35rem);
+      margin: 1.1rem auto 0;
+    }
+    .intro .action {
+      margin-top: 1.3rem;
+    }
+    header {
+      padding: 1.15rem 5.3vw 0;
+    }
+    .wordmark {
+      font-size: clamp(1.78rem, 6vw, 2.3rem);
+    }
+    nav {
+      gap: clamp(0.9rem, 4.2vw, 2rem);
+    }
+    nav button {
+      font-size: clamp(0.9rem, 2.8vw, 1.04rem);
+    }
+  }
+  @media (max-width: 760px) and (min-aspect-ratio: 3/4) {
+    .intro {
+      margin-top: clamp(2rem, 6vw, 4rem);
+    }
+  }
+  @media (max-height: 720px) and (max-width: 450px) {
+    .intro {
+      margin-top: 6svh;
+    }
+  }
+  @media (max-width: 359px) {
+    header {
+      padding-inline: 4vw;
+    }
+    .wordmark {
+      font-size: 1.6rem;
+    }
+    .intro {
+      margin-top: 1.6rem;
+    }
+    .intro p {
+      font-size: 1rem;
+    }
+  }
+}
