@@ -1,10 +1,8 @@
-# Homeroom
+# Home
 
 A homeschool tracker: students see what to do and where to do it, parents check and verify the work, and an AI assistant helps new homeschooling parents build a plan.
 
-"Homeroom" is a working title. Rename it in `index.html` and `src/components/Brand.tsx`.
-
-## Set up Homeroom on a Mac
+## Set up Home on a Mac
 
 Follow these steps to run the same local stack we tested on December 12, 2026. You’ll have a fresh database on your Mac. Each developer creates their own test accounts and uses their own local keys.
 
@@ -12,7 +10,7 @@ OrbStack provides Docker on macOS. The Supabase CLI uses it to run PostgreSQL, a
 
 ### 1. Get the code and start OrbStack
 
-Install [OrbStack](https://orbstack.dev/), [Node.js 22.12 or newer](https://nodejs.org/) and Git. Make sure your GitHub account has access to the repository. For a fresh checkout, run the following in Terminal.
+Install [OrbStack](https://orbstack.dev/), [Node.js 24 LTS](https://nodejs.org/) (24.15 or newer; 22.22.2 or newer on Node 22 also works) and Git. Make sure your GitHub account has access to the repository. For a fresh checkout, run the following in Terminal.
 
 ```bash
 git clone https://github.com/Homeroom-school/home.git
@@ -37,12 +35,18 @@ Docker should report `OrbStack`. If another engine is active, run `docker contex
 
 ### 2. Start and check the backend
 
+If you set this up when the project was called Homeroom, stop the old containers first, because both use the same ports. Your new database starts empty. The old accounts and students stay in the `supabase_db_homeroom` Docker volume. Skip this on a new Mac.
+
+```bash
+npx supabase@3.6.0 stop --project-id homeroom
+```
+
 Create a Docker network once so published ports bind to this Mac even when OrbStack allows LAN access. Use the network flag on every start.
 
 ```bash
-docker network create --opt com.docker.network.bridge.host_binding_ipv4=127.0.0.1 homeroom-local
-npx supabase@3.6.0 start --network-id homeroom-local
-docker ps --filter name=_homeroom --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'
+docker network create --opt com.docker.network.bridge.host_binding_ipv4=127.0.0.1 home-local
+npx supabase@3.6.0 start --network-id home-local
+docker ps --filter 'name=_home$' --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'
 npx supabase@3.6.0 migration list
 ```
 
@@ -72,7 +76,7 @@ Run `npm run dev` and open the URL Vite prints (normally http://localhost:5173).
 
 1. Select **Create an account** with a test email and a unique password of at least eight characters. Local email confirmation is disabled.
 2. Set a four-digit parent PIN, add a student and reload. Sign out and back in to check that the student persists.
-3. In [local Studio](http://127.0.0.1:54323), check Authentication for the account and Table Editor for the student in `public.students`. A second family should see an empty list in Homeroom. Studio has administrative access and can see both families.
+3. In [local Studio](http://127.0.0.1:54323), check Authentication for the account and Table Editor for the student in `public.students`. A second family should see an empty list in Home. Studio has administrative access and can see both families.
 
 The [local inbox](http://127.0.0.1:54324) captures test email. The AI assistant requires a separate server-side Anthropic key and sends prompts to an external service. Leave it unconfigured for local-only work.
 
@@ -82,7 +86,7 @@ If you see sample students instead of the sign-in screen, check the two settings
 
 With local Supabase running and migrations applied, run `npm run db:seed` from the project folder. Run `npm ci` first if you just pulled the updated dependencies. The script reads the local admin key from the Supabase CLI and only connects to `http://127.0.0.1:54321`.
 
-Sign in as `river@example.test` or `forest@example.test` with the shared test password `Homeroom-local-42!`. Use these credentials only on your Mac. Each family should see its own two students, six assignments and two resource links. Use separate browser profiles to compare both families at once.
+Sign in as `river@example.test` or `forest@example.test` with the shared test password `Home-local-42!`. Use these credentials only on your Mac. Each family should see its own two students, six assignments and two resource links. Use separate browser profiles to compare both families at once.
 
 Faker generates repeatable names and IDs. Due dates are relative to the day each assignment is created. Rerunning fills in missing sample records, including deleted ones, and preserves existing edits, dates and passwords. The script stops if either email belongs to an unrelated account. Seeding is manual and never runs during normal startup.
 
@@ -101,20 +105,20 @@ Check the Oxlint output for warnings even if the command succeeds. The build run
 
 To inspect that bundle locally, run `npm run preview`. Vite skips `.env.development.local` during production builds, so expect demo mode if that file is your only source of Supabase settings. To test against your local database, use `npm run dev`.
 
-## Stop and restart Homeroom on a Mac
+## Stop and restart Home on a Mac
 
-On a new Mac, complete [first-time setup](#set-up-homeroom-on-a-mac) first. For daily use, open Terminal in the Homeroom folder containing `package.json` and `supabase/`. Your test accounts and students stay on your Mac. Each developer has a separate database.
+On a new Mac, complete [first-time setup](#set-up-home-on-a-mac) first. For daily use, open Terminal in the Home folder containing `package.json` and `supabase/`. Your test accounts and students stay on your Mac. Each developer has a separate database.
 
 ### Shut down
 
-Stop after any step. To close just the website, do step 1. To free up Homeroom’s database resources too, continue through step 2.
+Stop after any step. To close just the website, do step 1. To free up Home’s database resources too, continue through step 2.
 
 1. **Stop the website (Vite).** In the Terminal tab running `npm run dev`, press **Control+C** once. Wait for the shell prompt. If Vite is already stopped, skip this step. Closing the browser alone leaves Vite running.
-2. **Stop local Supabase.** Leave OrbStack running while you run the following commands. Wait for the stop command to finish. The list should contain no Homeroom containers.
+2. **Stop local Supabase.** Leave OrbStack running while you run the following commands. Wait for the stop command to finish. The list should contain no Home containers.
 
    ```sh
    npx supabase@3.6.0 stop
-   docker ps --filter name=_homeroom
+   docker ps --filter 'name=_home$'
    ```
 
    The normal stop preserves local data. Avoid `stop --no-backup`, `supabase db reset` and deleting Docker volumes. These can erase local accounts and student records.
@@ -139,7 +143,7 @@ If you stopped only Vite, jump to step 3.
 2. **Start local Supabase** on the network created during setup. Wait for startup to finish and confirm [Studio](http://127.0.0.1:54323) opens.
 
    ```sh
-   npx supabase@3.6.0 start --network-id homeroom-local
+   npx supabase@3.6.0 start --network-id home-local
    ```
 
    If Docker cannot find the network, run the network creation command in step 2 of first-time setup and retry. Keep terminal output private because it can include keys.

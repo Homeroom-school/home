@@ -15,12 +15,12 @@ function localSupabase() {
       encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'],
     })
   } catch {
-    throw new Error('Local Supabase is not running. Run: npx supabase@3.6.0 start --network-id homeroom-local')
+    throw new Error('Local Supabase is not running. Run: npx supabase@3.6.0 start --network-id home-local')
   }
   const env = parseEnv(output)
   const publishableKey = env.PUBLISHABLE_KEY || env.ANON_KEY
   if (env.API_URL !== url || !publishableKey || !env.SERVICE_ROLE_KEY) {
-    throw new Error('Expected the local Homeroom API at ' + url)
+    throw new Error('Expected the local Home API at ' + url)
   }
   return { publishableKey, serviceRoleKey: env.SERVICE_ROLE_KEY }
 }

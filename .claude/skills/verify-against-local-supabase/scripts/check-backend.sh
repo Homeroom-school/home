@@ -10,7 +10,7 @@ fail() { echo "FAIL: $1" >&2; exit 1; }
 
 docker info >/dev/null 2>&1 || fail "Docker is not responding. Start OrbStack."
 
-status=$("${cli[@]}" status -o env 2>/dev/null) || fail "Local Supabase is not running. Run: ${cli[*]} start --network-id homeroom-local"
+status=$("${cli[@]}" status -o env 2>/dev/null) || fail "Local Supabase is not running. Run: ${cli[*]} start --network-id home-local"
 grep -qx "API_URL=\"$expected_url\"" <<<"$status" || fail "Local Supabase API is not at $expected_url"
 echo "ok: local Supabase API at $expected_url"
 
@@ -18,9 +18,9 @@ echo "ok: local Supabase API at $expected_url"
 # JSON when it detects an AI agent and a table in a normal terminal, so its
 # output is not safe to parse.
 files=$(ls supabase/migrations/*.sql | xargs -n1 basename | sed -E 's/_.*//' | sort)
-applied=$(docker exec supabase_db_homeroom psql -U postgres -tAc \
+applied=$(docker exec supabase_db_home psql -U postgres -tAc \
   "select version from supabase_migrations.schema_migrations order by 1" 2>/dev/null) \
-  || fail "Could not read migration history from the supabase_db_homeroom container"
+  || fail "Could not read migration history from the supabase_db_home container"
 [[ $files == "$applied" ]] || fail "Migration files and database differ. Run: ${cli[*]} migration up
   files:    $(echo $files)
   database: $(echo $applied)"

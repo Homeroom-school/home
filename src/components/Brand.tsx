@@ -6,7 +6,7 @@ export function Brand() {
       <span className="grid size-8 place-items-center rounded-[10px] bg-accent text-white shadow-card">
         <House className="size-4" strokeWidth={2.5} />
       </span>
-      <span className="text-[15px] font-semibold tracking-tight">Homeroom</span>
+      <span className="text-[15px] font-semibold tracking-tight">Home</span>
     </span>
   )
 }

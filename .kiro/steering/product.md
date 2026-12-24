@@ -23,8 +23,8 @@ Home combines three things in one product:
 ## Identity
 
 - The canonical product name is **Home**.
-- The codebase still carries the earlier working title "Homeroom" (notably `index.html` and `src/components/Brand.tsx`). Renaming those files is **approved follow-up work** and must happen in its own branch — never as part of an unrelated change.
-- In new documentation and specs, use "Home".
+- The product was first called "Homeroom". Use "Home" everywhere, including the local Supabase project, containers, and Docker network.
+- The old name remains only in the GitHub organization (`Homeroom-school`), browser storage keys (renaming them would discard saved demo data), a comment in an already-applied migration, notes on moving from the old local setup, and the AI assistant's prompt, which changes only through the review in privacy.md.
 
 ## Monetization
 

@@ -6,7 +6,7 @@ import { addDays, toISODate } from '../src/lib/format'
 
 const url = 'http://127.0.0.1:54321'
 const emails = ['river@example.test', 'forest@example.test']
-const marker = 'homeroom-local-v1'
+const marker = 'home-local-v1'
 
 function localClient() {
   const output = execFileSync('npx', ['--yes', 'supabase@3.6.0', 'status', '-o', 'env'], {
@@ -14,7 +14,7 @@ function localClient() {
   })
   const env = parseEnv(output)
   if (env.API_URL !== url || !env.SERVICE_ROLE_KEY) {
-    throw new Error('Expected the local Homeroom API at ' + url)
+    throw new Error('Expected the local Home API at ' + url)
   }
   return createClient(url, env.SERVICE_ROLE_KEY, {
     auth: { persistSession: false, autoRefreshToken: false },
@@ -52,7 +52,7 @@ async function seed() {
     let parent_id = parents.get(email)
     if (!parent_id) {
       const { data, error } = await admin.createUser({
-        email, password: 'Homeroom-local-42!', email_confirm: true, app_metadata: { seed: marker },
+        email, password: 'Home-local-42!', email_confirm: true, app_metadata: { seed: marker },
       })
       if (error) throw error
       parent_id = data.user.id
