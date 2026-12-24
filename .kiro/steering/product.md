@@ -34,11 +34,11 @@ Home combines three things in one product:
 
 ## Desired experience
 
-Warm, welcoming, and unhurried: a sketchbook/sketch-layout aesthetic — calm, hand-drawn feeling, generous whitespace, quiet copy, friendly to children and parents alike — rather than dense dashboard chrome. This is a recorded direction, not an implemented one; see the styling section of tech.md.
+Warm, welcoming, and unhurried: a sketchbook/sketch-layout aesthetic — calm, hand-drawn feeling, generous whitespace, quiet copy, friendly to children and parents alike — rather than dense dashboard chrome. This is a recorded direction, not an implemented one.
 
 ## Open decisions
 
 - Student-facing features (student logins, student chat) — gated by privacy.md's COPPA checklist.
 - Public privacy policy — to be written and aligned with privacy.md.
 - Billing provider — unnamed for now.
-- Long-term styling approach — see tech.md.
+- Long-term styling approach.
