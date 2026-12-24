@@ -21,7 +21,7 @@ export async function createFamily(marker: string, label: string): Promise<Famil
   const email = `${marker}-${label}-${crypto.randomUUID().slice(0, 8)}@example.test`
   const password = crypto.randomUUID()
   const { data, error } = await admin.auth.admin.createUser({
-    email, password, email_confirm: true, app_metadata: { homeroom_test: marker },
+    email, password, email_confirm: true, app_metadata: { home_test: marker },
   })
   if (error) throw error
   const client = signedOutClient()
@@ -43,7 +43,7 @@ export async function deleteStaleFamilies(marker: string) {
   if (error) throw error
   const anHourAgo = Date.now() - 60 * 60 * 1000
   for (const user of data.users) {
-    if (user.app_metadata.homeroom_test === marker && new Date(user.created_at).getTime() < anHourAgo) {
+    if (user.app_metadata.home_test === marker && new Date(user.created_at).getTime() < anHourAgo) {
       await admin.auth.admin.deleteUser(user.id)
     }
   }
@@ -51,7 +51,7 @@ export async function deleteStaleFamilies(marker: string) {
 
 /** Run SQL as the database owner, straight in the local container. */
 function psql() {
-  const child = spawn('docker', ['exec', '-i', 'supabase_db_homeroom', 'psql', '-U', 'postgres', '-qtAX', '-v', 'ON_ERROR_STOP=1'])
+  const child = spawn('docker', ['exec', '-i', 'supabase_db_home', 'psql', '-U', 'postgres', '-qtAX', '-v', 'ON_ERROR_STOP=1'])
   let output = ''
   child.stdout.on('data', (chunk) => (output += chunk))
   child.stderr.on('data', (chunk) => (output += chunk))

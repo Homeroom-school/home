@@ -6,7 +6,7 @@ import { parseEnv } from 'node:util'
 import { createClient } from '@supabase/supabase-js'
 
 const url = 'http://127.0.0.1:54321'
-const password = 'Homeroom-local-42!'
+const password = 'Home-local-42!'
 const families = ['river@example.test', 'forest@example.test']
 const tables = ['students', 'assignments', 'assignment_links'] as const
 
@@ -14,7 +14,7 @@ const env = parseEnv(execFileSync('npx', ['--yes', 'supabase@3.6.0', 'status', '
   encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'],
 }))
 const key = env.PUBLISHABLE_KEY || env.ANON_KEY
-if (env.API_URL !== url || !key) throw new Error('Expected the local Homeroom API at ' + url)
+if (env.API_URL !== url || !key) throw new Error('Expected the local Home API at ' + url)
 
 type Seen = { parentId: string, ids: Record<string, string[]> }
 let failed = false
