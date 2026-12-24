@@ -31,6 +31,11 @@ export const GRADE_LEVELS = [
   '7th grade', '8th grade', '9th grade', '10th grade', '11th grade', '12th grade',
 ]
 
+/** Adds a saved value the app doesn't list, so opening and saving a form doesn't change it. */
+export function withSaved(options: string[], saved: string | null | undefined): string[] {
+  return saved && !options.includes(saved) ? [saved, ...options] : options
+}
+
 type Tone = 'neutral' | 'accent' | 'warn' | 'danger' | 'success'
 
 export const STATUS_META: Record<AssignmentStatus, { label: string; tone: Tone }> = {

@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react'
-import type { Assignment, AssignmentPatch, NewAssignment, NewStudent, Student } from '../lib/types'
+import type { Assignment, AssignmentDetails, AssignmentPatch, NewAssignment, NewStudent, Student } from '../lib/types'
 
 export interface DataState {
   students: Student[]
@@ -7,8 +7,10 @@ export interface DataState {
   loading: boolean
   error: string | null
   createStudent(input: NewStudent): Promise<void>
+  updateStudent(id: string, details: NewStudent): Promise<void>
   createAssignments(inputs: NewAssignment[]): Promise<void>
-  updateAssignment(id: string, patch: AssignmentPatch): Promise<void>
+  updateAssignment(id: string, patch: AssignmentPatch, studentId?: string): Promise<void>
+  updateAssignmentDetails(id: string, details: AssignmentDetails): Promise<void>
   deleteAssignment(id: string): Promise<void>
 }
 

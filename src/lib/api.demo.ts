@@ -1,5 +1,5 @@
 import { addDays, toISODate } from './format'
-import type { Api, Assignment, Student } from './types'
+import type { Api, Assignment, AssignmentLink, NewLink, Student } from './types'
 
 // Demo backend: same interface as Supabase, stored in localStorage so the app
 // can be explored before a database exists.
@@ -105,6 +105,9 @@ function save(store: Store) {
   }
 }
 
+const toLinks = (links: NewLink[]): AssignmentLink[] =>
+  links.map((link, position) => ({ id: crypto.randomUUID(), label: link.label || null, url: link.url, position }))
+
 export function createDemoApi(): Api {
   let store = load()
   const commit = (next: Store) => {
@@ -120,6 +123,11 @@ export function createDemoApi(): Api {
     async createStudent(input) {
       const student: Student = { id: crypto.randomUUID(), created_at: new Date().toISOString(), ...input }
       commit({ ...store, students: [...store.students, student] })
+    },
+
+    async updateStudent(id, details) {
+      if (!store.students.some((s) => s.id === id)) throw new Error('Student not found')
+      commit({ ...store, students: store.students.map((s) => (s.id === id ? { ...s, ...details } : s)) })
     },
 
     async listAssignments() {
@@ -141,18 +149,16 @@ export function createDemoApi(): Api {
           parent_feedback: null,
           reviewed_at: null,
           created_at: new Date().toISOString(),
-          links: input.links.map((link, position) => ({
-            id: crypto.randomUUID(),
-            label: link.label || null,
-            url: link.url,
-            position,
-          })),
+          links: toLinks(input.links),
         }),
       )
       commit({ ...store, assignments: [...store.assignments, ...created] })
     },
 
-    async updateAssignment(id, patch) {
+    async updateAssignment(id, patch, studentId) {
+      if (studentId && !store.assignments.some((a) => a.id === id && a.student_id === studentId)) {
+        throw new Error('Assignment not found')
+      }
       const now = new Date().toISOString()
       commit({
         ...store,
@@ -164,6 +170,16 @@ export function createDemoApi(): Api {
           return next
         }),
       })
+    },
+
+    async updateAssignmentDetails(id, { links, ...details }) {
+      const existing = store.assignments.find((a) => a.id === id)
+      if (!existing) throw new Error('Assignment not found')
+      if (existing.status !== 'todo' && details.student_id !== existing.student_id) {
+        throw new Error('Started work cannot move to another student')
+      }
+      const next = { ...existing, ...details, links: toLinks(links) }
+      commit({ ...store, assignments: store.assignments.map((a) => (a.id === id ? next : a)) })
     },
 
     async deleteAssignment(id) {

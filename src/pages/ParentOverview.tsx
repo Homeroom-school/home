@@ -1,4 +1,4 @@
-import { AlarmClock, CalendarDays, Check, CircleCheckBig, Inbox, Plus, Undo2, UserPlus } from 'lucide-react'
+import { AlarmClock, CalendarDays, Check, CircleCheckBig, Inbox, Pencil, Plus, Undo2, UserPlus } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { StudentForm } from '../components/StudentForm'
 import { Avatar, Button, Card, EmptyState, LinkPill, Modal, ProgressBar, SubjectChip, Textarea } from '../components/ui'
@@ -8,8 +8,9 @@ import { useData } from '../state/useData'
 import { PageHeader } from './ParentShell'
 
 export default function ParentOverview() {
-  const { students, assignments, loading, error, createStudent } = useData()
+  const { students, assignments, loading, error, createStudent, updateStudent } = useData()
   const [addingStudent, setAddingStudent] = useState(false)
+  const [editingStudent, setEditingStudent] = useState<Student | null>(null)
   const [sendingBack, setSendingBack] = useState<Assignment | null>(null)
 
   const queue = assignments.filter((a) => a.status === 'submitted')
@@ -70,6 +71,9 @@ export default function ParentOverview() {
                       <p className="truncate font-medium">{student.name}</p>
                       <p className="text-xs text-muted">{student.grade_level ?? 'Grade not set'}</p>
                     </div>
+                    <button type="button" aria-label={`Edit ${student.name}`} onClick={() => setEditingStudent(student)} className="ml-auto rounded-lg p-2 text-muted hover:bg-sunken hover:text-ink">
+                      <Pencil className="size-4" />
+                    </button>
                   </div>
                   <div className="mt-3.5 mb-1.5 flex justify-between text-xs text-muted">
                     <span>Verified</span>
@@ -94,6 +98,19 @@ export default function ParentOverview() {
             setAddingStudent(false)
           }}
         />
+      </Modal>
+
+      <Modal open={editingStudent !== null} onClose={() => setEditingStudent(null)} title="Edit student">
+        {editingStudent && (
+          <StudentForm
+            student={editingStudent}
+            onCancel={() => setEditingStudent(null)}
+            onSubmit={async (details) => {
+              await updateStudent(editingStudent.id, details)
+              setEditingStudent((current) => (current === editingStudent ? null : current))
+            }}
+          />
+        )}
       </Modal>
 
       <SendBackModal assignment={sendingBack} onClose={() => setSendingBack(null)} />

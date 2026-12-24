@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { createDemoApi } from './api.demo'
+import type { AssignmentDetails, AssignmentStatus } from './types'
 
 describe('createDemoApi', () => {
   beforeEach(() => {
@@ -104,5 +105,87 @@ describe('createDemoApi', () => {
     const after = await api.listAssignments()
     expect(after).toHaveLength(before.length - 1)
     expect(after.some((a) => a.id === target.id)).toBe(false)
+  })
+
+  describe('editing', () => {
+    const details = (student_id: string): AssignmentDetails => ({
+      student_id,
+      title: 'Edited title',
+      subject: 'Science',
+      instructions: null,
+      due_date: null,
+      links: [{ label: '', url: 'https://example.com/a' }, { label: 'B', url: 'https://example.com/b' }],
+    })
+
+    it.each<AssignmentStatus>(['todo', 'in_progress', 'submitted', 'needs_changes', 'verified'])(
+      'replaces the details and links of a %s assignment and keeps everything else',
+      async (status) => {
+        const api = createDemoApi()
+        const before = (await api.listAssignments()).find((a) => a.status === status)!
+
+        await api.updateAssignmentDetails(before.id, details(before.student_id))
+
+        const after = (await createDemoApi().listAssignments()).find((a) => a.id === before.id)!
+        expect(after).toEqual({
+          ...before,
+          ...details(before.student_id),
+          links: [
+            { id: expect.any(String), label: null, url: 'https://example.com/a', position: 0 },
+            { id: expect.any(String), label: 'B', url: 'https://example.com/b', position: 1 },
+          ],
+        })
+      },
+    )
+
+    it('moves an assignment to another student only while it is to do', async () => {
+      const api = createDemoApi()
+      const [maya, theo] = await api.listStudents()
+      const mayas = (await api.listAssignments()).filter((a) => a.student_id === maya.id)
+      const todo = mayas.find((a) => a.status === 'todo')!
+
+      await api.updateAssignmentDetails(todo.id, details(theo.id))
+      const all = await api.listAssignments()
+      expect(all.find((a) => a.id === todo.id)?.student_id).toBe(theo.id)
+
+      for (const started of mayas.filter((a) => a.status !== 'todo')) {
+        await expect(api.updateAssignmentDetails(started.id, details(theo.id))).rejects.toThrow('another student')
+      }
+      expect(await api.listAssignments()).toEqual(all)
+    })
+
+    it("refuses a submission from a student's page that was open before the assignment moved", async () => {
+      const api = createDemoApi()
+      const [maya, theo] = await api.listStudents()
+      const todo = (await api.listAssignments()).find((a) => a.student_id === maya.id && a.status === 'todo')!
+      await api.updateAssignmentDetails(todo.id, details(theo.id))
+      const moved = await api.listAssignments()
+
+      const submission = { status: 'submitted', student_note: "Maya's note" } as const
+      await expect(api.updateAssignment(todo.id, submission, maya.id)).rejects.toThrow('not found')
+      expect(await api.listAssignments()).toEqual(moved)
+
+      await api.updateAssignment(todo.id, { ...submission, student_note: "Theo's note" }, theo.id)
+      const now = (await api.listAssignments()).find((a) => a.id === todo.id)
+      expect(now).toMatchObject({ student_id: theo.id, status: 'submitted', student_note: "Theo's note" })
+    })
+
+    it('changes a student without touching the others or any assignment', async () => {
+      const api = createDemoApi()
+      const [maya, theo] = await api.listStudents()
+      const assignments = await api.listAssignments()
+
+      await api.updateStudent(maya.id, { name: 'Maia', grade_level: null, color: 'plum' })
+
+      const reloaded = createDemoApi()
+      expect(await reloaded.listStudents()).toEqual([{ ...maya, name: 'Maia', grade_level: null, color: 'plum' }, theo])
+      expect(await reloaded.listAssignments()).toEqual(assignments)
+    })
+
+    it('rejects a missing assignment or student', async () => {
+      const api = createDemoApi()
+      const [maya] = await api.listStudents()
+      await expect(api.updateAssignmentDetails('gone', details(maya.id))).rejects.toThrow('not found')
+      await expect(api.updateStudent('gone', { name: 'X', grade_level: null, color: 'iris' })).rejects.toThrow('not found')
+    })
   })
 })

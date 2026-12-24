@@ -21,7 +21,7 @@ import {
   Textarea,
 } from "../components/ui";
 import { cn, dueLabel, greeting } from "../lib/format";
-import type { Assignment } from "../lib/types";
+import type { Assignment, AssignmentPatch } from "../lib/types";
 import { useData } from "../state/useData";
 
 const STORAGE_KEY = "homeroom-student";
@@ -182,16 +182,21 @@ function StudentAssignmentCard({ assignment }: { assignment: Assignment }) {
   const [finishing, setFinishing] = useState(false);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
   const due = dueLabel(assignment.due_date);
   const actionable =
     assignment.status === "todo" ||
     assignment.status === "in_progress" ||
     assignment.status === "needs_changes";
 
-  async function run(work: Promise<void>) {
+  async function save(patch: AssignmentPatch) {
     setBusy(true);
+    setFailed(false);
     try {
-      await work;
+      await updateAssignment(assignment.id, patch, assignment.student_id);
+    } catch (cause) {
+      console.error(cause);
+      setFailed(true);
     } finally {
       setBusy(false);
     }
@@ -252,9 +257,7 @@ function StudentAssignmentCard({ assignment }: { assignment: Assignment }) {
               onOpen={() => {
                 // Opening the work counts as starting it.
                 if (assignment.status === "todo")
-                  void updateAssignment(assignment.id, {
-                    status: "in_progress",
-                  });
+                  void save({ status: "in_progress" });
               }}
             />
           ))}
@@ -285,12 +288,10 @@ function StudentAssignmentCard({ assignment }: { assignment: Assignment }) {
               variant="primary"
               disabled={busy}
               onClick={() =>
-                run(
-                  updateAssignment(assignment.id, {
-                    status: "submitted",
-                    student_note: note.trim() || null,
-                  }),
-                )
+                save({
+                  status: "submitted",
+                  student_note: note.trim() || null,
+                })
               }
             >
               Send to parent <ArrowRight className="size-4" />
@@ -306,13 +307,20 @@ function StudentAssignmentCard({ assignment }: { assignment: Assignment }) {
             variant="ghost"
             size="sm"
             disabled={busy}
-            onClick={() =>
-              run(updateAssignment(assignment.id, { status: "in_progress" }))
-            }
+            onClick={() => save({ status: "in_progress" })}
           >
             <Undo2 className="size-3.5" /> Undo
           </Button>
         </div>
+      )}
+
+      {failed && (
+        <p
+          role="alert"
+          className="mt-3 rounded-xl bg-danger-soft px-3 py-2 text-sm text-danger"
+        >
+          That didn't save. Reload the page and try again.
+        </p>
       )}
 
       {assignment.status === "verified" && (

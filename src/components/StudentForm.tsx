@@ -1,18 +1,32 @@
-import { useState, type CSSProperties, type FormEvent } from 'react'
+import { useId, useState, type CSSProperties, type FormEvent } from 'react'
 import { cn } from '../lib/format'
-import { GRADE_LEVELS, STUDENT_COLORS } from '../lib/subjects'
-import type { NewStudent } from '../lib/types'
+import { GRADE_LEVELS, STUDENT_COLORS, withSaved } from '../lib/subjects'
+import type { NewStudent, Student } from '../lib/types'
 import { Button, Field, Input, Select } from './ui'
 
-export function StudentForm({ onSubmit, onCancel }: { onSubmit(student: NewStudent): Promise<void>; onCancel(): void }) {
-  const [name, setName] = useState('')
-  const [grade, setGrade] = useState('')
-  const [color, setColor] = useState('iris')
+interface Props {
+  /** Pass an existing student to edit them instead of adding one. */
+  student?: Student
+  onSubmit(details: NewStudent): Promise<void>
+  onCancel(): void
+}
+
+export function StudentForm({ student, onSubmit, onCancel }: Props) {
+  const colorId = useId()
+  const [name, setName] = useState(student?.name ?? '')
+  const [grade, setGrade] = useState(student?.grade_level ?? '')
+  const [color, setColor] = useState(student?.color ?? 'iris')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  async function handleSubmit(event: FormEvent) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (!name.trim()) {
+      setError("Enter the student's first name.")
+      event.currentTarget.querySelector('input')?.focus()
+      return
+    }
+    setError(null)
     setSaving(true)
     try {
       await onSubmit({ name: name.trim(), grade_level: grade || null, color })
@@ -27,20 +41,20 @@ export function StudentForm({ onSubmit, onCancel }: { onSubmit(student: NewStude
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="First name">
-          <Input value={name} onChange={(e) => setName(e.target.value)} required autoFocus />
+          <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} required autoFocus />
         </Field>
         <Field label="Grade level" hint="Optional">
           <Select value={grade} onChange={(e) => setGrade(e.target.value)}>
             <option value="">Not set</option>
-            {GRADE_LEVELS.map((level) => (
+            {withSaved(GRADE_LEVELS, student?.grade_level).map((level) => (
               <option key={level}>{level}</option>
             ))}
           </Select>
         </Field>
       </div>
       <div>
-        <p className="mb-2 text-[13px] font-medium">Color</p>
-        <div className="flex gap-2">
+        <p id={colorId} className="mb-2 text-[13px] font-medium">Color</p>
+        <div role="group" aria-labelledby={colorId} className="flex gap-2">
           {Object.entries(STUDENT_COLORS).map(([key, h]) => (
             <button
               key={key}
@@ -54,10 +68,10 @@ export function StudentForm({ onSubmit, onCancel }: { onSubmit(student: NewStude
           ))}
         </div>
       </div>
-      {error && <p className="rounded-xl bg-danger-soft px-3 py-2 text-sm text-danger">{error}</p>}
+      {error && <p role="alert" className="rounded-xl bg-danger-soft px-3 py-2 text-sm text-danger">{error}</p>}
       <div className="flex justify-end gap-2 pt-2">
         <Button variant="ghost" onClick={onCancel}>Cancel</Button>
-        <Button variant="primary" type="submit" disabled={saving}>{saving ? 'Saving…' : 'Add student'}</Button>
+        <Button variant="primary" type="submit" disabled={saving}>{saving ? 'Saving…' : student ? 'Save changes' : 'Add student'}</Button>
       </div>
     </form>
   )

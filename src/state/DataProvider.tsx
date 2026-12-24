@@ -42,8 +42,10 @@ export function DataProvider({ children }: { children: ReactNode }) {
       loading,
       error,
       createStudent: (input) => change(api.createStudent(input)),
+      updateStudent: (id, details) => change(api.updateStudent(id, details)),
       createAssignments: (inputs) => change(api.createAssignments(inputs)),
-      updateAssignment: (id, patch) => change(api.updateAssignment(id, patch)),
+      updateAssignment: (id, patch, studentId) => change(api.updateAssignment(id, patch, studentId)),
+      updateAssignmentDetails: (id, details) => change(api.updateAssignmentDetails(id, details)),
       deleteAssignment: (id) => change(api.deleteAssignment(id)),
     }
   }, [api, students, assignments, loading, error, refresh])

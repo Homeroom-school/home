@@ -1,10 +1,10 @@
-import { ClipboardList, Plus, Trash2 } from 'lucide-react'
+import { ClipboardList, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { AssignmentForm } from '../components/AssignmentForm'
 import { Avatar, Button, Card, EmptyState, LinkPill, Modal, Select, StatusBadge, SubjectChip } from '../components/ui'
 import { cn, dueLabel } from '../lib/format'
 import { STATUS_META } from '../lib/subjects'
-import type { AssignmentStatus } from '../lib/types'
+import type { Assignment, AssignmentStatus } from '../lib/types'
 import { useData } from '../state/useData'
 import { PageHeader } from './ParentShell'
 
@@ -13,10 +13,11 @@ type StatusFilter = 'all' | AssignmentStatus
 const FILTERS: StatusFilter[] = ['all', 'todo', 'in_progress', 'submitted', 'needs_changes', 'verified']
 
 export default function ParentAssignments() {
-  const { students, assignments, loading, createAssignments, deleteAssignment } = useData()
+  const { students, assignments, loading, createAssignments, updateAssignmentDetails, deleteAssignment } = useData()
   const [studentFilter, setStudentFilter] = useState('all')
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all')
   const [creating, setCreating] = useState(false)
+  const [editing, setEditing] = useState<Assignment | null>(null)
 
   const studentById = new Map(students.map((s) => [s.id, s]))
   const forStudent = assignments.filter((a) => studentFilter === 'all' || a.student_id === studentFilter)
@@ -103,6 +104,14 @@ export default function ParentAssignments() {
                   <StatusBadge status={assignment.status} />
                   <button
                     type="button"
+                    aria-label={`Edit ${assignment.title}`}
+                    onClick={() => setEditing(assignment)}
+                    className="ml-auto rounded-lg p-2 text-muted hover:bg-sunken hover:text-ink"
+                  >
+                    <Pencil className="size-4" />
+                  </button>
+                  <button
+                    type="button"
                     aria-label={`Delete ${assignment.title}`}
                     onClick={() => {
                       if (window.confirm(`Delete "${assignment.title}"? This can't be undone.`)) void deleteAssignment(assignment.id)
@@ -128,6 +137,20 @@ export default function ParentAssignments() {
             setCreating(false)
           }}
         />
+      </Modal>
+
+      <Modal open={editing !== null} onClose={() => setEditing(null)} title="Edit assignment" description="Its status, notes and feedback stay as they are.">
+        {editing && (
+          <AssignmentForm
+            students={students}
+            assignment={editing}
+            onCancel={() => setEditing(null)}
+            onSubmit={async (details) => {
+              await updateAssignmentDetails(editing.id, details)
+              setEditing((current) => (current === editing ? null : current))
+            }}
+          />
+        )}
       </Modal>
     </>
   )

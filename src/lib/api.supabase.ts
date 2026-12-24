@@ -15,6 +15,12 @@ export function createSupabaseApi(db: SupabaseClient): Api {
       if (error) throw error
     },
 
+    async updateStudent(id, details) {
+      // Asking for the row back makes a missing student an error, not a silent success.
+      const { error } = await db.from('students').update(details).eq('id', id).select('id').single()
+      if (error) throw error
+    },
+
     async listAssignments() {
       const { data, error } = await db
         .from('assignments')
@@ -42,8 +48,23 @@ export function createSupabaseApi(db: SupabaseClient): Api {
       }
     },
 
-    async updateAssignment(id, patch) {
-      const { error } = await db.from('assignments').update(patch).eq('id', id)
+    async updateAssignment(id, patch, studentId) {
+      const update = db.from('assignments').update(patch).eq('id', id)
+      // Asking for the row back makes "no longer this student's" an error, not a silent success.
+      const { error } = await (studentId ? update.eq('student_id', studentId).select('id').single() : update)
+      if (error) throw error
+    },
+
+    async updateAssignmentDetails(id, details) {
+      const { error } = await db.rpc('update_assignment_details', {
+        p_assignment_id: id,
+        p_student_id: details.student_id,
+        p_title: details.title,
+        p_subject: details.subject,
+        p_instructions: details.instructions,
+        p_due_date: details.due_date,
+        p_links: details.links,
+      })
       if (error) throw error
     },
 
