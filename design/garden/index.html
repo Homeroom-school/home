@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src 'self'; font-src 'self'; script-src 'self'; style-src 'self'; form-action 'none'; base-uri 'none'"
+    />
+    <title>Home — Learning starts at home</title>
+    <link rel="stylesheet" href="./garden.css" />
+  </head>
+  <body>
+    <main class="spread">
+      <div
+        class="garden"
+        role="img"
+        aria-label="On their flower-lined front porch, a mother points to her daughter’s notebook as they work together."
+      ></div>
+      <header>
+        <div class="wordmark">
+          <svg viewBox="0 0 52 45" aria-hidden="true" fill="currentColor">
+            <path d="M14 24a12 12 0 1 1 24 0Z" fill="#ffb429" />
+            <path
+              d="M26 3v4M15 6l2 3M7 14l4 2M37 6l-2 3M45 14l-4 2"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="3.1"
+              stroke-linecap="round"
+            />
+            <path d="M3 21Q16 20 24.7 27V43Q16 36 3 37Z M49 21Q36 20 27.3 27V43Q36 36 49 37Z" />
+            <path
+              d="M8 26Q16 26 21 30M44 26Q36 26 31 30"
+              stroke="#d6eff6"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              fill="none"
+            />
+          </svg>
+          Home
+        </div>
+        <nav aria-label="Learn about Home">
+          <button data-view="about">How it works</button>
+          <button data-view="faq">FAQ</button>
+        </nav>
+      </header>
+      <div class="intro">
+        <h1>Learning <em>starts</em> <span>at home.</span></h1>
+        <p>
+          Plan your homeschool week, share lessons, and review your children’s work in one place.
+        </p>
+        <button type="button" class="action" disabled>
+          <svg
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linejoin="round"
+          >
+            <path d="M2 5q6-2 10 1.5Q16 3 22 5v14q-6-2-10 1-4-3-10-1Z M12 6.5V20" />
+          </svg>
+          Welcome Home
+        </button>
+      </div>
+    </main>
+    <dialog aria-labelledby="heading">
+      <button class="close" aria-label="Close" autofocus>
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <path d="m6 6 12 12M18 6 6 18" />
+        </svg>
+      </button>
+      <div id="reader"></div>
+    </dialog>
+    <template id="about">
+      <section class="sheet">
+        <h2>How Home works</h2>
+        <h3>What are we learning?</h3>
+        <p>
+          Write a lesson for each child, or ask the planning assistant for ideas. You choose what
+          goes on the schedule.
+        </p>
+        <h3>What do I do next?</h3>
+        <p>
+          Each child opens their list, follows your instructions and sends the work back with an
+          optional note.
+        </p>
+        <h3>How did it go?</h3>
+        <p>Review what they sent. You can mark it complete or send it back with a suggestion.</p>
+      </section>
+    </template>
+    <template id="faq">
+      <section class="sheet">
+        <h2>Family questions</h2>
+        <details>
+          <summary>Can we use our own curriculum?</summary>
+          <p>
+            Yes. Add the page numbers of a book, instructions for a project, or a link to a lesson
+            your family already uses.
+          </p>
+        </details>
+        <details>
+          <summary>What if I teach more than one child?</summary>
+          <p>
+            Give each child their own assignments. You can review everyone’s work from the parent
+            view.
+          </p>
+        </details>
+        <details>
+          <summary>Does my child need an account?</summary>
+          <p>
+            No. You sign in once for the family. Each child selects their name to see their work.
+          </p>
+        </details>
+        <details>
+          <summary>Who picks the lessons?</summary>
+          <p>
+            You do. The optional AI assistant can suggest activities and show its sources. You
+            decide which ideas to use.
+          </p>
+        </details>
+      </section>
+    </template>
+    <script src="./garden.js"></script>
+  </body>
+</html>
