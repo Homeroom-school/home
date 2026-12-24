@@ -1,14 +1,16 @@
-// Throwaway families for the `*.supabase.test.ts` files. Each test file passes
+// Throwaway families for tests that use local Supabase. Each test file passes
 // its own marker, so files running side by side only clean up after themselves.
 import { spawn } from 'node:child_process'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 
-const url = import.meta.env.LOCAL_SUPABASE_URL as string
-const publishableKey = import.meta.env.LOCAL_SUPABASE_PUBLISHABLE_KEY as string
-const serviceRoleKey = import.meta.env.LOCAL_SUPABASE_SERVICE_ROLE_KEY as string
+const url = process.env.LOCAL_SUPABASE_URL!
+const publishableKey = process.env.LOCAL_SUPABASE_PUBLISHABLE_KEY!
+const serviceRoleKey = process.env.LOCAL_SUPABASE_SERVICE_ROLE_KEY!
+if (url !== 'http://127.0.0.1:54321') throw new Error('These tests only run against local Supabase')
 const noSession = { auth: { persistSession: false, autoRefreshToken: false } }
 
-export type Family = { id: string; client: SupabaseClient }
+/** A throwaway account, and a client signed in as it with the browser key. */
+export type Family = { id: string; email: string; password: string; client: SupabaseClient }
 
 /** Bypasses row-level security: for setup, cleanup and inspection, never as the subject of a test. */
 export const admin = createClient(url, serviceRoleKey, noSession)
@@ -27,13 +29,15 @@ export async function createFamily(marker: string, label: string): Promise<Famil
   const client = signedOutClient()
   const { error: signInError } = await client.auth.signInWithPassword({ email, password })
   if (signInError) throw signInError
-  return { id: data.user.id, client }
+  return { id: data.user.id, email, password, client }
 }
 
 /** Deleting the account cascades to every row the family owns. */
 export async function deleteFamilies(...families: Array<Family | undefined>) {
   for (const family of families) {
-    if (family) await admin.auth.admin.deleteUser(family.id)
+    if (!family) continue
+    const { error } = await admin.auth.admin.deleteUser(family.id)
+    if (error) throw error
   }
 }
 
@@ -60,6 +64,14 @@ function psql() {
   )
   closed.catch(() => {}) // reported when awaited
   return { child, closed, output: () => output }
+}
+
+/** Ask the database a question as its owner. Returns one string per row. */
+export async function queryDatabase(sql: string): Promise<string[]> {
+  const query = psql()
+  query.child.stdin.end(`${sql};\n`)
+  await query.closed
+  return query.output().split('\n').filter(Boolean)
 }
 
 /**

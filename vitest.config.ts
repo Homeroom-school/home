@@ -6,6 +6,7 @@ export default mergeConfig(
   defineConfig({
     test: {
       environment: 'jsdom',
+      allowOnly: false, // a stray it.only would quietly skip the rest
       include: ['src/**/*.test.{ts,tsx}'],
       // These need the local Supabase stack; run them with `npm run test:supabase`.
       exclude: [...configDefaults.exclude, 'src/**/*.supabase.test.ts'],

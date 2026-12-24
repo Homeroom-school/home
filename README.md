@@ -92,16 +92,25 @@ Faker generates repeatable names and IDs. Due dates are relative to the day each
 
 ### Before opening a pull request
 
-Run both checks from the project root. Neither requires OrbStack or a running Supabase instance.
+With local Supabase running, install the test browser once, then run the full check from the project root:
 
 ```bash
-npm run lint
-npm run build
+npx playwright install chromium
+npm run ship-check
 ```
 
-Check the Oxlint output for warnings even if the command succeeds. The build runs TypeScript checks and writes the production bundle to `dist/`.
+It stops at the first failure and ends with a summary to paste into the pull request. CI runs the same command. To run one part on its own:
 
-`npm test` runs in demo mode. Tests named `*.supabase.test.ts` need local Supabase running and are skipped by `npm test` and CI. Run them with `npm run test:supabase`. They currently cover the parent PIN lockout and editing assignments and students. They create throwaway accounts and delete them afterwards, leaving seeded families and your own accounts alone.
+| Command | What it covers | Needs local Supabase |
+| --- | --- | --- |
+| `npm run lint` | Code style | No |
+| `npm run build` | TypeScript checks and the production bundle in `dist/` | No |
+| `npm test` | Demo mode | No |
+| `npm run test:supabase` | Family isolation, PIN lockout, editing | Yes |
+| `npm run test:ai` | The AI function, with a fake model. No API key or cost. | Yes |
+| `npm run test:browser` | The main parent and student flow in Chromium | Yes |
+
+These tests create throwaway accounts and delete them afterwards, leaving seeded families and your own accounts alone. If a browser test fails, its screenshot and trace are in `test-results/`.
 
 To inspect that bundle locally, run `npm run preview`. Vite skips `.env.development.local` during production builds, so expect demo mode if that file is your only source of Supabase settings. To test against your local database, use `npm run dev`.
 
@@ -183,7 +192,6 @@ Run `npm run dev -- --mode demo` for browser-only sample data and canned AI resp
 
 - Reopening past assistant conversations (they are stored, but the screen only shows the current one).
 - Password reset.
-- Tests for the remaining Supabase features (the parent PIN lockout and editing have some).
 
 ## Development methodology
 
