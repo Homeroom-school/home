@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home: plan, do and check school at home</title>
+<meta name="description" content="Home keeps your family's lessons in one place. You plan the day, your children do the work, and you check it.">
+<style>
+@font-face { font-family: Playwrite; src: url(data:font/woff2;base64,{{FONT_HAND}}) format('woff2'); font-display: swap; }
+@font-face { font-family: Andika; src: url(data:font/woff2;base64,{{FONT_TEXT}}) format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: Andika; src: url(data:font/woff2;base64,{{FONT_TEXT_BOLD}}) format('woff2'); font-weight: 700; font-display: swap; }
+
+:root {
+  color-scheme: light;
+  --ink: #23443a;
+  --pine: #1d4a3b;
+  --paper: #fffefa;
+  --morning: #fff0b3;
+  --rule: #b9d8de;
+  --poppy: #b93a20;
+  --dusk: #17393f;
+  --hand: Playwrite, "Segoe Print", cursive;
+  --text: Andika, Verdana, sans-serif;
+  --gutter: clamp(1.25rem, 5vw, 4rem);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { margin: 0; padding: 0; scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; }
+.page { background: var(--paper); color: var(--ink); font: 400 1.125rem/1.6 var(--text); overflow: hidden; }
+:where(.page) :where(h1, h2, h3, p, ol, ul, figure, fieldset) { margin: 0; padding: 0; }
+.page h1, .page h2, .page h3 { font-family: var(--hand); font-weight: 400; -webkit-text-stroke: 0.018em currentColor; text-wrap: balance; }
+.page h1 { font-size: clamp(2.35rem, 1.3rem + 4vw, 4.1rem); line-height: 1.32; }
+.page h2 { font-size: clamp(1.8rem, 1.2rem + 2.4vw, 2.9rem); line-height: 1.4; }
+.page h3 { font-size: clamp(1.4rem, 1.2rem + 0.8vw, 1.8rem); line-height: 1.5; }
+.page a { color: inherit; }
+.page :focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; border-radius: 4px; }
+:where(.page svg) { display: block; overflow: visible; }
+.wrap { max-width: 78rem; margin-inline: auto; padding-inline: var(--gutter); }
+
+.button {
+  display: inline-block; padding: 0.8rem 1.6rem; background: var(--pine); color: #fff !important;
+  font-weight: 700; text-decoration: none; text-align: center;
+  border-radius: 1.6rem 1.2rem 1.7rem 1.1rem / 1.2rem 1.7rem 1.1rem 1.6rem;
+  transition: background 0.15s;
+}
+.button:hover { background: #2b6450; }
+.link { display: inline-block; padding: 0.6rem 0.25rem; text-underline-offset: 0.3em; text-decoration-thickness: 1.5px; }
+.sign-in { padding: 0.45rem 1.1rem; background: var(--paper); border: 2px solid var(--ink); text-decoration: none; border-radius: 12px 5px 11px 6px / 6px 12px 5px 11px; }
+.sign-in:hover { background: #fff3c4; }
+.link:hover { text-decoration-thickness: 3px; }
+
+/* Morning: the house */
+.hero { position: relative; isolation: isolate; background: linear-gradient(var(--morning), #fff9de 32rem); padding-bottom: 8.5rem; }
+.top { display: flex; align-items: center; justify-content: space-between; padding-block: 1.1rem; }
+.brand { display: inline-flex; align-items: center; gap: 0.6rem; font: 400 1.6rem/1.5 var(--hand); text-decoration: none; -webkit-text-stroke: 0.02em; }
+.brand svg { width: 2.5rem; }
+.pitch { padding-top: 1.25rem; }
+.pitch p { max-width: 31rem; margin-top: 1rem; font-size: 1.2rem; }
+.pitch .aside { margin-top: 0.35rem; font: 400 clamp(1.05rem, 0.95rem + 0.5vw, 1.3rem)/1.8 var(--hand); color: var(--poppy); transform: rotate(-1.2deg); transform-origin: left; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; margin-top: 1.4rem; }
+.scene { display: block; }
+.house { position: relative; width: min(100% + 1.5rem, 43rem); margin: 1rem auto 0; left: -0.75rem; }
+.house svg { width: 100%; height: auto; }
+.land { position: absolute; z-index: -2; inset: 26rem 0 0; overflow: hidden; }
+.land svg { position: absolute; left: 50%; top: 0; width: max(108rem, 112%); transform: translateX(-54%); }
+.oak, .cloud { position: absolute; z-index: -1; }
+.oak { display: none; }
+.cloud { display: none; }
+.meadow { position: absolute; left: 50%; bottom: -1px; width: max(100rem, 100%); transform: translateX(-50%); pointer-events: none; }
+.meadow svg { width: 100%; overflow: hidden; }
+
+.scribble { stroke-dasharray: 100 120; stroke-dashoffset: 100.5; transition: stroke-dashoffset 1.3s cubic-bezier(0.45, 0.1, 0.5, 0.95); }
+.hero:has(#t-attic:checked) .s-attic, .hero:has(#t-easel:checked) .s-easel,
+.hero:has(#t-math:checked) .s-math, .hero:has(#t-kitchen:checked) .s-kitchen { stroke-dashoffset: 0; }
+.s-attic { animation: color-in 1.5s 0.4s cubic-bezier(0.45, 0.1, 0.5, 0.95) backwards; }
+.s-easel { animation: color-in 1.5s 1.5s cubic-bezier(0.45, 0.1, 0.5, 0.95) backwards; }
+@keyframes color-in { from { stroke-dashoffset: 100.5; } }
+
+.today {
+  position: relative; width: min(100%, 29rem); margin: 0.25rem auto 0 !important; border: 2px solid var(--ink); background: var(--paper);
+  border-radius: 14px 6px 12px 5px / 6px 13px 5px 14px; box-shadow: 5px 6px 0 rgb(35 68 58 / 0.2); transform: rotate(-0.8deg);
+}
+.today-inner { position: relative; padding: 0.9rem 1.1rem 0.8rem 3.4rem; }
+.today-inner::before { content: ""; position: absolute; inset-block: 0; left: 2.8rem; border-left: 2px solid #ee9f8d; }
+.today-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 1rem; padding-bottom: 0.3rem; }
+.today-head strong { font: 400 1.4rem/1.6 var(--hand); }
+.today label { position: relative; display: block; padding: 0.5rem 0; border-top: 1.5px solid var(--rule); line-height: 1.4; cursor: pointer; }
+.today input { position: absolute; left: -2.75rem; top: 0; width: 2.4rem; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.today .box { position: absolute; left: -2.6rem; top: 0.45rem; width: 1.65rem; height: 1.65rem; border: 2px solid var(--ink); border-radius: 5px 3px 6px 3px; background: #fff; }
+.today .box svg { position: absolute; left: 0.1rem; top: -0.45rem; width: 2rem; }
+.today .box path { stroke-dasharray: 1; stroke-dashoffset: 1.02; opacity: 0; transition: stroke-dashoffset 0.3s; }
+.today input:checked ~ .box path { stroke-dashoffset: 0; opacity: 1; }
+.today input:focus-visible ~ .box { outline: 3px solid var(--ink); outline-offset: 3px; }
+.today .task { background: linear-gradient(#23443a99, #23443a99) 0 56% / 0 2px no-repeat; transition: background-size 0.4s; }
+.today input:checked ~ .task { background-size: 100% 2px; }
+.today label:hover .box { background: var(--morning); }
+.today .who { display: block; font-size: 1rem; color: #4c665d; }
+.today-foot { border-top: 1.5px solid var(--rule); padding-top: 0.55rem !important; font-size: 1rem; }
+
+/* The day, step by step */
+.day { position: relative; padding-block: clamp(3.5rem, 8vw, 6.5rem) clamp(4rem, 9vw, 7.5rem); }
+.day > h2 { max-width: 40rem; }
+.steps { list-style: none; position: relative; display: grid; gap: clamp(3.5rem, 8vw, 6rem); margin-top: clamp(2rem, 5vw, 3.5rem) !important; }
+.steps li { display: grid; gap: 1.75rem; align-items: center; }
+.steps p { margin-top: 0.6rem; max-width: 29rem; }
+.trail { display: none; }
+.sheet { position: relative; width: 100%; max-width: 31rem; background: #fff; border: 2px solid var(--ink); }
+
+.assignment { padding: 1.4rem 1.5rem 1.5rem; border-radius: 6px 14px 5px 12px / 13px 5px 14px 6px; transform: rotate(-1.2deg); box-shadow: 5px 6px 0 #cfe6ea; }
+.assignment .title { font: 400 1.45rem/1.6 var(--hand); }
+.assignment dl { display: grid; grid-template-columns: auto 1fr; gap: 0.15rem 1.1rem; margin: 0.9rem 0 0; padding-top: 0.8rem; border-top: 1.5px solid var(--rule); }
+.assignment dt { color: #4c665d; }
+.assignment dd { margin: 0; }
+
+.lab { padding: 1rem 1.25rem 1.2rem; border-radius: 4px; transform: rotate(1.4deg);
+  background: linear-gradient(#dfeef0 1px, transparent 1px) 0 0 / 22px 22px, linear-gradient(90deg, #dfeef0 1px, transparent 1px) 0 0 / 22px 22px, #fff; }
+.lab::before { content: ""; position: absolute; left: 50%; top: -0.9rem; width: 6.5rem; height: 1.7rem; margin-left: -3.25rem; background: rgb(246 197 68 / 0.75); transform: rotate(-2deg); }
+.lab svg { width: 100%; }
+.lab figcaption { font: 400 1.05rem/1.9 var(--hand); padding-top: 0.5rem; }
+
+.essay { padding: 0 1.4rem 1.4rem 3.6rem; border-radius: 3px 12px 4px 10px; transform: rotate(-0.8deg); box-shadow: 5px 6px 0 #f8d9cd;
+  background: linear-gradient(90deg, transparent 2.7rem, #ee9f8d 2.7rem, #ee9f8d calc(2.7rem + 2px), transparent calc(2.7rem + 2px)), repeating-linear-gradient(#fff 0 calc(2.5rem - 1.5px), var(--rule) calc(2.5rem - 1.5px) 2.5rem); }
+.essay p { max-width: none; margin: 0 !important; font: 400 1.08rem/2.5rem var(--hand); }
+.essay .fix { position: relative; }
+.essay .fix::after { content: ""; position: absolute; inset: -0.12em -0.24em -0.18em -0.3em; border: 2.5px solid var(--poppy); border-radius: 52% 46% 55% 44% / 46% 56% 44% 54%; transform: rotate(-8deg); }
+.essay .feedback { color: var(--poppy); padding-top: 2.5rem !important; }
+
+/* Afternoon: planning help */
+.ask { position: relative; background: var(--morning); padding-block: clamp(3.5rem, 8vw, 6.5rem); }
+.edge { position: absolute; left: 0; right: 0; bottom: calc(100% - 1px); width: 100%; height: 26px; }
+.ask-grid { display: grid; gap: 2.5rem; align-items: center; }
+.ask p + p { margin-top: 1rem; }
+.ask h2 + p { margin-top: 1rem; }
+.ask-copy { max-width: 32rem; }
+.plan { max-width: 36rem; padding: 1.5rem 1.5rem 1.4rem; background: var(--paper); border-radius: 12px 5px 14px 6px / 6px 14px 5px 12px; box-shadow: 6px 7px 0 rgb(35 68 58 / 0.16); transform: rotate(0.7deg); }
+.plan .question { font: 400 1.2rem/1.75 var(--hand); padding-bottom: 0.9rem; }
+.plan ul { list-style: none; margin: 0; padding: 0; }
+.plan li { display: grid; grid-template-columns: 6.6rem 1fr; gap: 0 0.75rem; padding: 0.45rem 0; border-top: 1.5px solid var(--rule); }
+.plan li b { font-weight: 400; color: #4c665d; }
+.plan s { text-decoration-color: var(--poppy); text-decoration-thickness: 2.5px; }
+.plan .pencil { display: block; color: var(--poppy); font: 400 1.02rem/1.8 var(--hand); }
+.plan .added { border-top: 1.5px solid var(--rule); padding-top: 0.8rem !important; margin: 0 !important; }
+
+/* Evening: the invitation */
+.night { position: relative; isolation: isolate; background: var(--dusk); color: #fdf6dc; }
+.night-copy { padding-block: clamp(4rem, 9vw, 6.5rem) 1rem; position: relative; }
+.night-copy p { margin-top: 0.5rem; font-size: 1.2rem; }
+.night h2 { font-size: clamp(2.35rem, 1.3rem + 4vw, 4.1rem); }
+.page .night :focus-visible { outline-color: #ffd977; }
+.moon { position: absolute; right: var(--gutter); top: 3.5rem; width: 5.5rem; }
+.dusk { position: relative; height: clamp(15rem, 26vw, 25rem); margin-top: 1rem; }
+.dusk svg { position: absolute; right: 0; top: 0; width: max(100rem, 100%); }
+.foot { position: absolute; inset: auto 0 0; }
+.foot .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 2rem; padding-block: 0.9rem; }
+
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (max-width: 61.99rem) {
+  .top .link { font-size: 1.05rem; }
+  .moon { width: 4rem; top: 1.5rem; }
+  .dusk { height: 16rem; }
+  .dusk svg { right: auto; left: calc(50% - 39.5rem); width: 62rem; min-width: 0; }
+}
+@media (min-width: 40rem) and (max-width: 61.99rem) { .dusk { height: 20rem; } .dusk svg { left: calc(50% - 58rem); width: 100rem; } }
+@media (max-width: 30rem) {
+  .plan li { grid-template-columns: 1fr; }
+  .actions .button { width: 100%; }
+  .essay { padding-left: 3.2rem; padding-right: 0.9rem; }
+  .essay p { font-size: 1rem; }
+}
+@media (min-width: 62rem) {
+  .hero-grid { display: grid; grid-template-columns: minmax(0, 28.5rem) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 1.5rem; }
+  .scene { display: contents; }
+  .house { grid-column: 2; grid-row: 1 / 3; align-self: end; width: 112%; max-width: 46rem; left: 0; margin: 0 0 1rem; justify-self: center; }
+  .today { grid-column: 1; grid-row: 2; align-self: end; margin: 2.75rem 0 2.5rem !important; }
+  .land { top: 21.5rem; }
+  .pitch { position: relative; z-index: 1; }
+  .pitch h1 { width: 42rem; }
+  .oak { display: block; width: 33rem; right: max(-13rem, calc(50% - 57rem)); top: -4.5rem; }
+  .swing { display: none; }
+  .cloud { display: block; width: 11rem; }
+  .cloud-a { left: 58%; top: 4.6rem; }
+  .steps { gap: 7rem; }
+  .steps li { grid-template-columns: 1fr 1fr; gap: 6rem; }
+  .steps li:nth-child(even) > :first-child { order: 2; }
+  .steps figure { justify-self: end; }
+  .steps li:nth-child(even) figure { justify-self: start; }
+  .steps li { position: relative; }
+  .trail { display: block; position: absolute !important; left: 27%; width: 46%; top: calc(100% + 1rem); height: 5rem; }
+  .steps li:nth-child(2) .trail { transform: scaleX(-1); }
+  .steps li > * { position: relative; z-index: 1; }
+  .ask-grid { grid-template-columns: 1fr 1.1fr; gap: 5rem; }
+}
+@media (min-width: 96rem) { .swing { display: inline; } .oak { right: calc(50% - 58rem); } }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .page *, .page *::before, .page *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="page" id="top">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>{{GRAIN}}</defs></svg>
+
+  <div class="hero">
+    <div class="oak" aria-hidden="true"><svg viewBox="0 0 580 800">{{OAK}}</svg></div>
+    <div class="cloud cloud-a" aria-hidden="true"><svg viewBox="0 0 200 100">{{CLOUD_A}}</svg></div>
+    <header class="wrap top">
+      <a class="brand" href="#top"><svg viewBox="0 0 40 40" aria-hidden="true">{{LOGO}}</svg>Home</a>
+      <a class="link sign-in" href="#sign-in">Sign in</a>
+    </header>
+    <main class="wrap hero-grid">
+      <div class="pitch">
+        <h1>There’s a school in this house.</h1>
+        <p class="aside">(cursive’s becoming a lost art)</p>
+        <p>Home keeps your family’s lessons in one place. You plan the day, your children do the work, and you check it.</p>
+        <div class="actions"><a class="button" href="#create-account">Create a family account</a></div>
+      </div>
+      <div class="scene">
+        <div class="land" aria-hidden="true"><svg viewBox="0 0 1600 1400">{{LAND}}</svg></div>
+        <div class="house">
+          <svg viewBox="0 0 700 636" role="img" aria-label="A pencil drawing of a house with its front wall cut away. Maya reads in the attic, Theo paints a butterfly, a cat sits by the math desk, ice melts in the kitchen, and a parent reads over finished work in an armchair. Each room is colored in when its lesson is checked off."><defs>{{HOUSE_DEFS}}</defs>{{HOUSE}}</svg>
+        </div>
+        <form class="today" autocomplete="off">
+          <fieldset style="border:0;min-width:0">
+            <legend class="sr">Today’s lessons. Check one off to color in its room.</legend>
+            <div class="today-inner">
+              <div class="today-head"><strong>Today</strong><span id="count" role="status">2 of 4 done</span></div>
+              <label><input type="checkbox" id="t-attic" checked><span class="box"><svg viewBox="0 0 32 32"><path pathLength="1" d="M5 18C8 20 11 24 12 27C16 17 22 9 30 3" fill="none" stroke="#b93a20" stroke-width="3.6" stroke-linecap="round"/></svg></span><span class="task">Read chapters 4 to 6</span><span class="who">Maya, reading</span></label>
+              <label><input type="checkbox" id="t-easel" checked><span class="box"><svg viewBox="0 0 32 32"><path pathLength="1" d="M4 17C8 19 10 23 12 26C16 16 23 9 29 4" fill="none" stroke="#b93a20" stroke-width="3.6" stroke-linecap="round"/></svg></span><span class="task">Paint the life cycle of a butterfly</span><span class="who">Theo, science</span></label>
+              <label><input type="checkbox" id="t-math"><span class="box"><svg viewBox="0 0 32 32"><path pathLength="1" d="M5 18C8 20 11 24 12 27C16 17 22 9 30 3" fill="none" stroke="#b93a20" stroke-width="3.6" stroke-linecap="round"/></svg></span><span class="task">Multiply by 2-digit numbers</span><span class="who">Maya, math</span></label>
+              <label><input type="checkbox" id="t-kitchen"><span class="box"><svg viewBox="0 0 32 32"><path pathLength="1" d="M4 17C8 19 10 23 12 26C16 16 23 9 29 4" fill="none" stroke="#b93a20" stroke-width="3.6" stroke-linecap="round"/></svg></span><span class="task">Time how fast an ice cube melts</span><span class="who">Maya, science</span></label>
+              <p class="today-foot" id="hint">Check one off and color in its room.</p>
+            </div>
+          </fieldset>
+        </form>
+      </div>
+    </main>
+    <div class="meadow" aria-hidden="true"><svg viewBox="0 0 1600 170">{{MEADOW}}</svg></div>
+  </div>
+
+  <section class="wrap day">
+    <h2>How a school day goes</h2>
+    <ol class="steps">
+      <li>
+        <div><h3>You write the list.</h3><p>Give each child their assignments. Add instructions, a due date, and a link to any website they’ll need.</p></div>
+        <figure class="sheet assignment">
+          <p class="title" style="max-width:none;margin:0">Multiply by 2-digit numbers</p>
+          <p style="max-width:none">Watch the two intro videos, then finish the practice set. Aim for 80% or better.</p>
+          <dl><dt>For</dt><dd>Maya</dd><dt>Due</dt><dd>Today</dd><dt>Link</dt><dd>Khan Academy</dd></dl>
+        </figure>
+        <svg class="trail" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M97 4C96 62 72 40 50 50S5 40 3 96" fill="none" stroke="#c39a35" stroke-width="5" stroke-dasharray="1 15" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
+      </li>
+      <li>
+        <div><h3>They do the work.</h3><p>Your children open Home and see what’s due. They don’t need logins of their own. When they finish something, they send it to you with a note.</p></div>
+        <figure class="sheet lab">
+          <svg viewBox="0 0 390 268" role="img" aria-label="Maya’s drawing of two bowls of ice. In the sun, 9 minutes. In the shade, 21 minutes.">{{LAB}}</svg>
+          <figcaption>I did the ice experiment twice because the first one melted too fast! Maya</figcaption>
+        </figure>
+        <svg class="trail" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M97 4C96 62 72 40 50 50S5 40 3 96" fill="none" stroke="#c39a35" stroke-width="5" stroke-dasharray="1 15" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
+      </li>
+      <li>
+        <div><h3>You check it.</h3><p>Read their note, look at the work, and mark it verified. If it needs another try, send it back and say what to fix.</p></div>
+        <figure class="sheet essay">
+          <p><span class="fix">m</span>y favorite place is the creek behind Grandma’s house. <span class="fix">i</span>n summer I look for crayfish under the rocks. Once I found one with blue claws.</p>
+          <p class="feedback">Great details! Add a closing sentence and check your capital letters.</p>
+        </figure>
+      </li>
+    </ol>
+  </section>
+
+  <section class="ask">
+    <svg class="edge" viewBox="0 0 1200 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0 26V14C90 4 170 20 290 12S480 3 610 13S820 22 930 10S1110 6 1200 15V26Z" fill="#fff0b3"/></svg>
+    <div class="wrap ask-grid">
+      <div class="ask-copy">
+        <h2>New to homeschooling? Ask for a plan.</h2>
+        <p>Tell the planning assistant what grade your child is in and what you’d like to cover. It searches the web, suggests lessons, and shows you the pages it used.</p>
+        <p>You pick which lessons go on the list.</p>
+        <p>Home doesn’t give the assistant your children’s names or the notes they write to you.</p>
+      </div>
+      <figure class="sheet plan">
+        <p class="question">What could a first week look like for a 1st grader?</p>
+        <ul>
+          <li><b>Monday</b><span>Read a picture book together and retell the story</span></li>
+          <li><b>Tuesday</b><span><s>Practice short vowel sounds</s> <span class="pencil">He knows these already.</span></span></li>
+          <li><b>Wednesday</b><span>Count to 100 by tens with dried beans</span></li>
+          <li><b>Thursday</b><span>Draw the life cycle of a butterfly</span></li>
+          <li><b>Friday</b><span>Walk around the block and map it</span></li>
+        </ul>
+        <p class="added">4 lessons added to Theo’s list</p>
+      </figure>
+    </div>
+  </section>
+
+  <section class="night">
+    <div class="moon" aria-hidden="true"><svg viewBox="20 8 80 88">{{MOON}}</svg></div>
+    <div class="wrap night-copy">
+      <h2>Welcome Home.</h2>
+      <p>School starts in the morning.</p>
+    </div>
+    <div class="dusk" aria-hidden="true"><svg viewBox="0 0 1600 700">{{EVENING}}</svg></div>
+    <footer class="foot"><div class="wrap"><a class="brand" href="#top"><svg viewBox="0 0 40 40" aria-hidden="true">{{LOGO}}</svg>Home</a><a class="link" href="#sign-in">Sign in</a></div></footer>
+  </section>
+</div>
+<script>
+  const boxes = [...document.querySelectorAll('.today input')]
+  const count = document.getElementById('count')
+  const hint = document.getElementById('hint')
+  document.querySelector('.today').addEventListener('change', () => {
+    const done = boxes.filter((b) => b.checked).length
+    count.textContent = `${done} of ${boxes.length} done`
+    hint.textContent = done === boxes.length ? 'That’s everything. Go outside.' : 'Check one off and color in its room.'
+  })
+</script>
+</body>
+</html>
