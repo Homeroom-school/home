@@ -7,6 +7,8 @@ const url = 'http://127.0.0.1:54321'
  * Settings for tests that need the local Supabase stack. They create and delete
  * throwaway accounts, so this refuses any API but the local one. The admin key
  * comes from the Supabase CLI, is never printed, and must never reach the browser.
+ *
+ * @throws If local Supabase isn't running or isn't at the expected address.
  */
 export function localSupabaseEnv() {
   let output: string

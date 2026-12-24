@@ -9,6 +9,7 @@ const serviceRoleKey = process.env.LOCAL_SUPABASE_SERVICE_ROLE_KEY!
 if (url !== 'http://127.0.0.1:54321') throw new Error('These tests only run against local Supabase')
 const noSession = { auth: { persistSession: false, autoRefreshToken: false } }
 
+/** A throwaway account, and a client signed in as it with the browser key. */
 export type Family = { id: string; email: string; password: string; client: SupabaseClient }
 
 /** Bypasses row-level security: for setup, cleanup and inspection, never as the subject of a test. */

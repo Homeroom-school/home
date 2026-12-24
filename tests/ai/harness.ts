@@ -7,7 +7,9 @@ import type { AddressInfo } from 'node:net'
 const deno = 'node_modules/deno/deno'
 const entry = 'tests/ai/serve.deno.ts'
 
+/** The parts of a request to the model that tests check. */
 export type ModelRequest = { messages: Array<{ role: string; content: string }>; stream?: boolean }
+/** What the fake model answers: some text, or an HTTP error. */
 type Reply = { text: string } | { status: number }
 
 /** Stands in for the Anthropic API. Records what it was sent and replies as told. */
@@ -48,6 +50,13 @@ async function startFakeModel() {
   return model
 }
 
+/**
+ * Starts the AI function on a free local port, connected to a fake model.
+ *
+ * @param dailyLimit How many questions each family may ask per day.
+ * @returns The function's address, the fake model, and `stop`, which must be
+ * awaited so no server is left running.
+ */
 export async function startAssistant(dailyLimit: number) {
   // Download packages first, so the function itself can run without internet access.
   execFileSync(deno, ['cache', '--no-config', entry, 'supabase/functions/ai-assistant/index.ts'], { stdio: 'pipe' })

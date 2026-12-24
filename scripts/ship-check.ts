@@ -1,51 +1,94 @@
-// Proves a change works, the same way on a laptop and in CI: `npm run ship-check`.
-// Stops at the first failure. Nothing is ever skipped: a missing tool is a failure.
-import { execFileSync, spawnSync } from 'node:child_process'
+/**
+ * Proves a change works, the same way on a laptop and in CI: `npm run ship-check`.
+ * Stops at the first failure. Nothing is ever skipped: a missing tool is a failure.
+ *
+ * @module
+ */
+import { execFileSync, spawnSync } from "node:child_process";
 
-const steps: Array<[name: string, command: string, ...args: string[]]> = [
-  ['Lint', 'npm', 'run', 'lint'],
-  ['Type check and build', 'npm', 'run', 'build'],
-  ['Demo-mode tests', 'npm', 'test'],
-  ['Local Supabase', '.claude/skills/verify-against-local-supabase/scripts/check-backend.sh', '--backend-only'],
-  ['Database tests', 'npm', 'run', 'test:supabase'],
-  ['AI function tests', 'npm', 'run', 'test:ai'],
-  ['Browser tests', 'npm', 'run', 'test:browser'],
-]
+/** One check, run as its own process from the project root. */
+type Step = { name: string; command: string; args: string[] };
+/** How a step ended. A step with no outcome was never run. */
+type Outcome = { kind: "passed" } | { kind: "failed"; output: string };
 
-const git = (...args: string[]) => execFileSync('git', args, { encoding: 'utf8' }).trim()
-const commit = git('rev-parse', '--short', 'HEAD')
-const changes = git('status', '--porcelain') ? 'with uncommitted changes' : 'no uncommitted changes'
+/** A step that runs an npm command, such as `npm run lint`. */
+const npm = (name: string, ...args: string[]): Step => ({
+  name,
+  command: "npm",
+  args,
+});
 
-const results: string[] = []
-let failed: string | null = null
+/** Fastest first, so a typo fails in seconds. */
+const steps: Step[] = [
+  npm("Lint", "run", "lint"),
+  npm("Type check and build", "run", "build"),
+  npm("Demo-mode tests", "test"),
+  {
+    name: "Local Supabase",
+    command:
+      ".claude/skills/verify-against-local-supabase/scripts/check-backend.sh",
+    args: ["--backend-only"],
+  },
+  npm("Database tests", "run", "test:supabase"),
+  npm("AI function tests", "run", "test:ai"),
+  npm("Browser tests", "run", "test:browser"),
+];
 
-for (const [name, command, ...args] of steps) {
-  if (failed) {
-    results.push(`| ${name} | not run |`)
-    continue
-  }
-  process.stdout.write(`${name}... `)
-  const started = Date.now()
-  const { status, error, stdout, stderr } = spawnSync(command, args, { encoding: 'utf8', maxBuffer: 100 * 1024 * 1024 })
-  const seconds = ((Date.now() - started) / 1000).toFixed(1)
-  if (status === 0) {
-    console.log(`passed in ${seconds}s`)
-    results.push(`| ${name} | passed |`)
-  } else {
-    failed = name
-    console.log(`FAILED after ${seconds}s\n`)
-    console.log(stdout ?? '', stderr ?? '', error?.message ?? '')
-    results.push(`| ${name} | **failed** |`)
-  }
+/**
+ * Runs a step and waits for it to finish.
+ *
+ * @returns On failure, everything the step printed, plus the reason if it
+ * couldn't start or was killed.
+ */
+function run({ command, args }: Step): Outcome {
+  const { status, signal, error, stdout, stderr } = spawnSync(command, args, {
+    encoding: "utf8",
+    maxBuffer: 100 * 1024 * 1024,
+  });
+  if (status === 0) return { kind: "passed" };
+  // A command that can't start has no output, only an error.
+  const reason = error?.message ?? (signal && `Stopped by ${signal}`);
+  return {
+    kind: "failed",
+    output: [stdout, stderr, reason].filter(Boolean).join("\n"),
+  };
 }
 
+/** Runs a git command and returns what it printed. */
+const git = (...args: string[]) =>
+  execFileSync("git", args, { encoding: "utf8" }).trim();
+const commit = git("rev-parse", "--short", "HEAD");
+const changes = git("status", "--porcelain")
+  ? "with uncommitted changes"
+  : "no uncommitted changes";
+
+const outcomes = new Map<Step, Outcome>();
+
+for (const step of steps) {
+  process.stdout.write(`${step.name}... `);
+  const started = Date.now();
+  const outcome = run(step);
+  const seconds = ((Date.now() - started) / 1000).toFixed(1);
+  outcomes.set(step, outcome);
+  if (outcome.kind === "failed") {
+    console.log(`FAILED after ${seconds}s\n\n${outcome.output}`);
+    break;
+  }
+  console.log(`passed in ${seconds}s`);
+}
+
+const passed = steps.every((step) => outcomes.get(step)?.kind === "passed");
+const rows = steps.map(
+  (step) => `| ${step.name} | ${outcomes.get(step)?.kind ?? "not run"} |`,
+);
+
 console.log(`
-### Ship check: ${failed ? 'FAILED' : 'passed'}
+### Ship check: ${passed ? "passed" : "FAILED"}
 
 Commit ${commit}, ${changes}
 
 | Step | Result |
 | --- | --- |
-${results.join('\n')}`)
+${rows.join("\n")}`);
 
-process.exitCode = failed ? 1 : 0
+process.exitCode = passed ? 0 : 1;
