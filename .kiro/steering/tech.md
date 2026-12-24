@@ -53,6 +53,10 @@ npx supabase@3.6.0 migration up
 npm run dev
 ```
 
+## Check your work
+
+With local Supabase running, `npm run ship-check` runs every check that CI runs. Install its browser once with `npx playwright install chromium`.
+
 ## Debugging
 
 Start with `.claude/skills/verify-against-local-supabase/scripts/check-backend.sh`. Every line should start with `ok:`.
@@ -62,6 +66,7 @@ Start with `.claude/skills/verify-against-local-supabase/scripts/check-backend.s
 | Sample students appear instead of the sign-in screen | The app is in demo mode. Check `.env.development.local`, then restart `npm run dev`. |
 | Docker isn't responding or uses another engine | Run `orbctl start`, then `docker context use orbstack`. |
 | Network `home-local` not found | Run the `docker network create` command above. |
+| `ship-check` says migration files and the database differ | This branch has a new migration: run `npx supabase@3.6.0 migration up`. If the database has extra ones, another branch applied them; switch back to it or ask before resetting. |
 | Ports are taken by the old Homeroom containers | Run `npx supabase@3.6.0 stop --project-id homeroom`. |
 | A Supabase service is failing | Find it with `docker ps -a --filter 'name=_home$'`, then run `docker logs --tail 50 <container>`. |
 | You need to inspect the data | Open Studio at http://127.0.0.1:54323. |

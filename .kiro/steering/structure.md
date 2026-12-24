@@ -17,8 +17,11 @@ inclusion: always
 | `supabase/migrations/` | Timestamped, forward-only SQL migrations. |
 | `supabase/functions/<name>/index.ts` | One Deno Edge Function per directory; shared code goes in `supabase/functions/_shared/`. |
 | `supabase/config.jsonc` | Local Supabase CLI configuration. |
-| `.github/workflows/` | CI (lint, test, build on PRs and pushes to main). |
+| `.github/workflows/` | CI (`npm run ship-check` on PRs and pushes to main). |
 | `scripts/seed.ts` | Manual local seeding of sample families; never runs during startup. |
+| `scripts/ship-check.ts` | The full check, the same locally and in CI. |
+| `tests/ai/` | Tests of the AI function with a fake model. |
+| `tests/browser/` | Playwright tests of whole flows. |
 | `.claude/skills/` | Contributor-facing procedures (e.g., `verify-against-local-supabase`). |
 | `.macroscope/` | Approvability rules for review tooling. |
 | `.kiro/steering/` | These steering documents. |
@@ -28,6 +31,6 @@ inclusion: always
 
 - A new screen goes in `src/pages/` with its route wired in `src/App.tsx`; UI shared by more than one screen goes in `src/components/`.
 - Pure logic (formatting, validation, calculations) goes in `src/lib/` with tests beside the file.
-- Database changes happen **only** through new migration files; never edit a migration that has already been applied. A migration that creates a table enables its row-level security and its policies in the same file.
+- Database changes happen **only** through new migration files; never edit a migration that has already been applied. A migration that creates a table enables its row-level security and its policies in the same file, and is added to `src/lib/isolation.supabase.test.ts`.
 - Edge Function code lives only under `supabase/functions/`; anything shared between functions goes in `_shared/`.
 - A new feature gets a spec directory under `.kiro/specs/<feature>/` before implementation begins.

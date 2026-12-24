@@ -6,6 +6,7 @@
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.supabase-test.tsbuildinfo",
     "types": ["vite/client", "node"]
   },
-  "include": ["src/**/*.supabase.test.ts", "src/lib/supabaseTestFamilies.ts"],
-  "exclude": []
+  "include": ["src/**/*.supabase.test.ts", "src/lib/supabaseTestFamilies.ts", "tests/**/*.ts"],
+  // Runs in Deno, which has its own types.
+  "exclude": ["tests/ai/serve.deno.ts"]
 }

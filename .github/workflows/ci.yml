@@ -15,14 +15,29 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
 
       - run: npm ci
-      - run: npm run lint
-      - run: npm test
-      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+
+      # A fresh local Supabase: every migration runs on an empty database.
+      # Its keys are generated here and only work on this machine.
+      - name: Start local Supabase
+        run: |
+          docker network create --opt com.docker.network.bridge.host_binding_ipv4=127.0.0.1 home-local
+          npx --yes supabase@3.6.0 start --network-id home-local > /dev/null
+
+      - run: npm run ship-check
+
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-test-results
+          path: test-results
+          if-no-files-found: ignore
