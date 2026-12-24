@@ -5,9 +5,10 @@
 // family with the browser (publishable) key, exactly as the app does. The admin
 // client is only used to create and delete those families, read the lock row
 // the browser cannot see, and move the lock back in time instead of waiting.
-import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import type { SupabaseClient } from '@supabase/supabase-js'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { PinApi } from './pin'
+import { admin, createFamily, deleteFamilies, deleteStaleFamilies, signedOutClient, type Family } from './supabaseTestFamilies'
 
 const current = vi.hoisted(() => ({ client: null as SupabaseClient | null }))
 vi.mock('./supabase', () => ({
@@ -16,19 +17,11 @@ vi.mock('./supabase', () => ({
   },
 }))
 
-const url = import.meta.env.LOCAL_SUPABASE_URL as string
-const publishableKey = import.meta.env.LOCAL_SUPABASE_PUBLISHABLE_KEY as string
-const serviceRoleKey = import.meta.env.LOCAL_SUPABASE_SERVICE_ROLE_KEY as string
-
 const marker = 'pin-lockout-test'
 const PIN = '2468'
 const WRONG = '1357'
 const LOCK_MS = 5 * 60 * 1000
-const noSession = { auth: { persistSession: false, autoRefreshToken: false } }
 
-const admin = createClient(url, serviceRoleKey, noSession)
-
-type Family = { id: string; client: SupabaseClient }
 let familyA: Family
 let familyB: Family
 let pinApi: PinApi
@@ -37,31 +30,6 @@ let pinApi: PinApi
 async function as<T>(family: Family, fn: () => Promise<T>): Promise<T> {
   current.client = family.client
   return fn()
-}
-
-async function createFamily(label: string): Promise<Family> {
-  const email = `${marker}-${label}-${crypto.randomUUID().slice(0, 8)}@example.test`
-  const password = crypto.randomUUID()
-  const { data, error } = await admin.auth.admin.createUser({
-    email, password, email_confirm: true, app_metadata: { homeroom_test: marker },
-  })
-  if (error) throw error
-  const client = createClient(url, publishableKey, noSession)
-  const { error: signInError } = await client.auth.signInWithPassword({ email, password })
-  if (signInError) throw signInError
-  return { id: data.user.id, client }
-}
-
-/** Remove families left behind by an earlier run that crashed before cleanup. */
-async function deleteStaleFamilies() {
-  const { data, error } = await admin.auth.admin.listUsers({ perPage: 1000 })
-  if (error) throw error
-  const anHourAgo = Date.now() - 60 * 60 * 1000
-  for (const user of data.users) {
-    if (user.app_metadata.homeroom_test === marker && new Date(user.created_at).getTime() < anHourAgo) {
-      await admin.auth.admin.deleteUser(user.id)
-    }
-  }
 }
 
 async function lockRow(family: Family) {
@@ -89,19 +57,16 @@ async function wrongTries(family: Family, count: number) {
 }
 
 beforeAll(async () => {
-  await deleteStaleFamilies()
-  familyA = await createFamily('a')
-  familyB = await createFamily('b')
+  await deleteStaleFamilies(marker)
+  familyA = await createFamily(marker, 'a')
+  familyB = await createFamily(marker, 'b')
   current.client = familyA.client
   // pin.ts picks the Supabase implementation at import, so import it once a client exists.
   ;({ pinApi } = await import('./pin'))
 })
 
 afterAll(async () => {
-  // Deleting the account cascades to its parent_locks row.
-  for (const family of [familyA, familyB]) {
-    if (family) await admin.auth.admin.deleteUser(family.id)
-  }
+  await deleteFamilies(familyA, familyB)
 })
 
 beforeEach(async () => {
@@ -187,8 +152,7 @@ describe('parent PIN lockout (local Supabase)', () => {
   })
 
   it('refuses PIN calls from a signed-out visitor', async () => {
-    const visitor = createClient(url, publishableKey, noSession)
-    const { error } = await visitor.rpc('verify_parent_pin', { pin: PIN })
+    const { error } = await signedOutClient().rpc('verify_parent_pin', { pin: PIN })
     expect(error).not.toBeNull()
   })
 

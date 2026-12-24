@@ -46,6 +46,9 @@ export interface NewAssignment {
   links: NewLink[]
 }
 
+/** The fields a parent fills in. Every one is sent, so a cleared field is saved as empty. */
+export type AssignmentDetails = Required<NewAssignment>
+
 export interface NewStudent {
   name: string
   grade_level: string | null
@@ -58,8 +61,16 @@ export type AssignmentPatch = Partial<Pick<Assignment, 'status' | 'student_note'
 export interface Api {
   listStudents(): Promise<Student[]>
   createStudent(input: NewStudent): Promise<void>
+  updateStudent(id: string, details: NewStudent): Promise<void>
   listAssignments(): Promise<Assignment[]>
   createAssignments(inputs: NewAssignment[]): Promise<void>
-  updateAssignment(id: string, patch: AssignmentPatch): Promise<void>
+  /**
+   * Student screens pass `studentId`, the student whose work this is. The save
+   * fails if the assignment has since moved to someone else, so a page left
+   * open can't put one child's note on another child's record.
+   */
+  updateAssignment(id: string, patch: AssignmentPatch, studentId?: string): Promise<void>
+  /** Saves completely or not at all, and never touches the status, note, feedback or review dates. */
+  updateAssignmentDetails(id: string, details: AssignmentDetails): Promise<void>
   deleteAssignment(id: string): Promise<void>
 }

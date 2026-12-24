@@ -46,7 +46,7 @@ docker ps --filter name=_homeroom --format 'table {{.Names}}\t{{.Status}}\t{{.Po
 npx supabase@3.6.0 migration list
 ```
 
-The first start downloads the images and can take several minutes. Check for ports published on `127.0.0.1`, running containers and matching local and remote migration versions. Version `20261113000000` creates the family tables and row-level security policies. Version `20261113000100` adds the parent PIN table and functions. After pulling new migrations, run `npx supabase@3.6.0 migration up` and check the list again. Both commands default to the local database in CLI 3.6.0.
+The first start downloads the images and can take several minutes. Check for ports published on `127.0.0.1`, running containers and matching local and remote migration versions. Version `20261113000000` creates the family tables and row-level security policies. Version `20261113000100` adds the parent PIN table and functions. Version `20261223000000` adds the function that saves assignment edits. After pulling new migrations, run `npx supabase@3.6.0 migration up` and check the list again. Both commands default to the local database in CLI 3.6.0.
 
 ### 3. Point Vite at the local API
 
@@ -97,7 +97,7 @@ npm run build
 
 Check the Oxlint output for warnings even if the command succeeds. The build runs TypeScript checks and writes the production bundle to `dist/`.
 
-`npm test` runs in demo mode. Tests named `*.supabase.test.ts` need local Supabase running and are skipped by `npm test` and CI. Run them with `npm run test:supabase`. They currently cover the parent PIN lockout. They create two throwaway accounts and delete them afterwards, leaving seeded families and your own accounts alone.
+`npm test` runs in demo mode. Tests named `*.supabase.test.ts` need local Supabase running and are skipped by `npm test` and CI. Run them with `npm run test:supabase`. They currently cover the parent PIN lockout and editing assignments and students. They create throwaway accounts and delete them afterwards, leaving seeded families and your own accounts alone.
 
 To inspect that bundle locally, run `npm run preview`. Vite skips `.env.development.local` during production builds, so expect demo mode if that file is your only source of Supabase settings. To test against your local database, use `npm run dev`.
 
@@ -160,8 +160,8 @@ Run `npm run dev -- --mode demo` for browser-only sample data and canned AI resp
 | Path | What it is |
 | --- | --- |
 | `/` | Student view: today's work, links out to each platform, "I finished this" |
-| `/parent` | Parent overview: review queue (verify or send back), students |
-| `/parent/assignments` | All assignments, filters, new assignment form with links |
+| `/parent` | Parent overview: review queue (verify or send back), add and edit students |
+| `/parent/assignments` | All assignments, filters, form to add or edit an assignment and its links |
 | `/parent/assistant` | AI planning assistant; turns a plan into assignments |
 | `/login` | Sign in / sign up (only used once Supabase is connected) |
 
@@ -177,10 +177,9 @@ Run `npm run dev -- --mode demo` for browser-only sample data and canned AI resp
 
 ## Not built yet
 
-- Editing an assignment or a student after creating it (assignments can be deleted).
 - Reopening past assistant conversations (they are stored, but the screen only shows the current one).
 - Password reset.
-- Tests for the remaining Supabase features (the parent PIN lockout has some).
+- Tests for the remaining Supabase features (the parent PIN lockout and editing have some).
 
 ## Development methodology
 

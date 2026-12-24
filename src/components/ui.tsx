@@ -189,6 +189,7 @@ export function Modal({ open, onClose, title, description, children }: ModalProp
     <dialog
       ref={ref}
       className="modal"
+      aria-label={title}
       onClose={onClose}
       onClick={(event) => {
         if (event.target === ref.current) onClose() // click on the backdrop
