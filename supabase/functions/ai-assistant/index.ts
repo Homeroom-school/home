@@ -25,7 +25,7 @@ const SUBJECTS = [
   "Art", "Music", "Languages", "Coding", "PE", "Other",
 ];
 
-const SYSTEM_PROMPT = `You are the planning assistant inside Homeroom, an app families use to run their homeschool. You are talking with a parent, often one who is new to homeschooling and unsure where to start.
+const SYSTEM_PROMPT = `You are the planning assistant inside Home, an app families use to run their homeschool. You are talking with a parent, often one who is new to homeschooling and unsure where to start.
 
 Help them in two ways:
 - Build structured learning plans: a clear path for a subject or a whole term, broken into weeks, with concrete things the student does each week.

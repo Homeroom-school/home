@@ -24,7 +24,7 @@ Home combines three things in one product:
 
 - The canonical product name is **Home**.
 - The product was first called "Homeroom". Use "Home" everywhere, including the local Supabase project, containers, and Docker network.
-- The old name remains only in the GitHub organization (`Homeroom-school`), browser storage keys (renaming them would discard saved demo data), a comment in an already-applied migration, notes on moving from the old local setup, and the AI assistant's prompt, which changes only through the review in privacy.md.
+- The old name remains only in the GitHub organization (`Homeroom-school`), browser storage keys (renaming them would discard saved demo data), a comment in an already-applied migration, and notes on moving from the old local setup.
 
 ## Monetization
 
