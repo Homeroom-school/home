@@ -176,6 +176,7 @@ Run `npm run dev -- --mode demo` for browser-only sample data and canned AI resp
 | `/parent` | Parent overview: review queue (verify or send back), add and edit students |
 | `/parent/assignments` | All assignments, filters, form to add or edit an assignment and its links |
 | `/parent/assistant` | AI planning assistant; turns a plan into assignments |
+| `/welcome` | Public welcome page. Not linked from the app yet, and its button is off |
 | `/login` | Sign in / sign up (only used once Supabase is connected) |
 
 ## How it fits together
