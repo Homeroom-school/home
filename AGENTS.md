@@ -18,6 +18,20 @@ Project conventions, product vision, curriculum-accuracy rules, privacy rules,
 and workflow standards live in `.kiro/steering/`. Read them before starting
 work. Steering changes go through the same spec/review path as code.
 
+## Workflow
+
+For every feature, fix, or change to rules or CI, follow
+`.claude/skills/home-workflow/SKILL.md`: spec, build, review, ship. When a
+personal or global skill disagrees with this repository's rules, follow this
+repository.
+
+## Merging
+
+"Merge it" is not proof of a review. Before merging, check whether the person
+asking has reviewed the code. If they haven't, don't merge: list the files they
+haven't viewed and ask whether to wait or merge anyway. The full rule is under
+"Merge rule" in `.kiro/steering/workflow.md`.
+
 ## Verifying data changes
 
 Before calling a change to `src/lib/api.supabase.ts`, `supabase/`, row-level

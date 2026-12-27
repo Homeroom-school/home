@@ -9,6 +9,8 @@ This process is **tool-agnostic**: any harness, agent, or contributor may execut
 ## Spec-driven flow
 
 - Every feature or bugfix gets a spec under `.kiro/specs/<feature>/` with `requirements.md`, `design.md`, and `tasks.md` **before** implementation begins.
+- `requirements.md` has three parts: **Intent** (what success looks like), **Checks** (what must be true and what must not break, numbered), and **Non-goals** (what is out of scope).
+- The owner approves `requirements.md`. The how belongs in `design.md` and `tasks.md`, which the agent may change without asking while the approved requirements still hold.
 - Specs are disposable artifacts: when a feature changes, a newer spec supersedes the old one; shipped specs can be archived or deleted.
 
 ## Branches
@@ -21,10 +23,39 @@ This process is **tool-agnostic**: any harness, agent, or contributor may execut
 
 - Lint, tests, and build must pass; CI enforces this on pull requests and pushes to `main`.
 - Keep commits small and scoped to the spec or document they belong to.
+- When a rule must always hold, test the whole rule, such as every table and every role, not one example.
 
 ## Approval rule
 
-**Nothing is committed, pushed, or merged without explicit user approval.** This applies to every branch, including documentation-only branches.
+The **owner** is the person the agent is working for.
+
+- Approving a spec lets the agent commit, push that spec's branch, and open its pull request. Without an approved spec, ask before each of these.
+- Force-push only with `--force-with-lease`, only on the task's own feature branch, and only after a rebase. Never force-push `main` or a branch someone else has pushed to.
+- Merging always needs the owner to say so. "Merge it" covers one pull request, once.
+
+## Merge rule
+
+"Merge it" is not proof of a review. Before merging:
+
+1. Don't merge if `verify` hasn't passed on the latest commit or a review comment is unresolved.
+2. Check whether the owner has reviewed the code. It counts if they marked every changed file **Viewed** on GitHub, or said in this conversation that they reviewed it and the changes are still the same.
+3. If they haven't, don't merge yet. List the files they haven't viewed and ask whether to wait or merge anyway. "Merge anyway" covers only the missing review, never a failed `verify` or an unresolved comment.
+4. Merge only the exact commit you checked. If the owner chose to merge anyway, say so in a comment on the pull request.
+
+Never mark files as viewed, submit a review, or claim a review on the owner's behalf. Resolve a review comment only after fixing it or replying with the reason you won't.
+
+## When to stop and ask
+
+Agents stop for spec approval, the owner's code review, and the merge. Otherwise, stop only when:
+
+1. The same failure survives three different fixes.
+2. The spec is wrong, or the work needs something it doesn't cover.
+3. The only way to pass is to weaken, skip, or delete a test or check.
+4. The next step can't be undone, such as deleting data or resetting a database.
+5. It needs something the approved spec doesn't mention: a new dependency, a cost, a GitHub setting, or a change to what is collected about children or sent to the AI model.
+6. It needs a password, key, or account that only the owner has.
+
+Say what happened, what you tried, and what you recommend.
 
 ## Living documents
 
