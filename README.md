@@ -200,5 +200,5 @@ Development is spec-driven. Product, technology, structure, curriculum-accuracy,
 privacy, and workflow guidance live in `.kiro/steering/`; every feature or
 bugfix gets a spec under `.kiro/specs/<feature>/` (`requirements.md`,
 `design.md`, `tasks.md`) before implementation begins. Branch naming follows
-AGENTS.md, and nothing is committed, pushed, or merged without explicit
-approval.
+AGENTS.md. What agents may do without asking, and the rule for merging, are in
+`.kiro/steering/workflow.md`.

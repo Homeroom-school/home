@@ -18,11 +18,13 @@ inclusion: always
 | `supabase/functions/<name>/index.ts` | One Deno Edge Function per directory; shared code goes in `supabase/functions/_shared/`. |
 | `supabase/config.jsonc` | Local Supabase CLI configuration. |
 | `.github/workflows/` | CI (`npm run ship-check` on PRs and pushes to main). |
+| `.github/rulesets/main.json` | A copy of GitHub's protections for `main`. GitHub doesn't read it; apply changes with `gh api`. |
+| `.github/pull_request_template.md` | The report every pull request includes. |
 | `scripts/seed.ts` | Manual local seeding of sample families; never runs during startup. |
 | `scripts/ship-check.ts` | The full check, the same locally and in CI. |
 | `tests/ai/` | Tests of the AI function with a fake model. |
 | `tests/browser/` | Playwright tests of whole flows. |
-| `.claude/skills/` | Contributor-facing procedures (e.g., `verify-against-local-supabase`). |
+| `.claude/skills/` | Contributor-facing procedures (e.g., `home-workflow`, `verify-against-local-supabase`). |
 | `.macroscope/` | Approvability rules for review tooling. |
 | `.kiro/steering/` | These steering documents. |
 | `.kiro/specs/<feature>/` | Per-feature specs: `requirements.md`, `design.md`, `tasks.md`. |
